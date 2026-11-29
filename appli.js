@@ -1,4 +1,4 @@
-// Réservation de place pour l’appli ILAM.NRV (liste d’attente).
+// Inscription email de la page appli ILAM.NRV (l’accès à l’appli se fait par le bouton).
 // La clé "publishable" Supabase est publique par conception : elle ne donne accès qu'à capture_lead.
 (function () {
   "use strict";
@@ -14,7 +14,7 @@
     status.className = "ch-status is-error";
     if (!name) { status.textContent = "Indique ton prénom."; $("ap-name").focus(); return; }
     if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) { status.textContent = "Indique un email valide."; $("ap-email").focus(); return; }
-    if (!$("ap-consent").checked) { status.textContent = "Coche la case pour réserver ta place."; $("ap-consent").focus(); return; }
+    if (!$("ap-consent").checked) { status.textContent = "Coche la case pour recevoir mes emails."; $("ap-consent").focus(); return; }
     status.className = "ch-status"; status.textContent = "Envoi en cours…";
     try {
       await fetch(SUPABASE_URL + "/rest/v1/rpc/capture_lead", {
@@ -24,7 +24,7 @@
       });
       fetch(SUPABASE_URL + "/functions/v1/systemeio-sync", { method: "POST", headers: { "Content-Type": "application/json", apikey: SUPABASE_KEY }, body: "{}", keepalive: true }).catch(() => {});
     } catch (e) { /* on confirme quand même */ }
-    $("ap-hello").textContent = "C’est noté, " + name + " : ta place est réservée 🔥";
+    $("ap-hello").textContent = "C’est noté, " + name + " 🔥";
     $("ap-form").hidden = true;
     $("ap-done").hidden = false;
     $("ap-done").scrollIntoView({ behavior: "smooth", block: "start" });

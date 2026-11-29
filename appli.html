@@ -4,8 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#0b0b0b">
-  <meta name="description" content="L’appli d’Ilam NRV, pensée pour nous, les femmes : cycle, post-partum, ménopause. Réserve ta place, ouverture le 15 décembre.">
-  <title>Réserve ta place dans l’appli — ILAM.NRV</title>
+  <meta name="description" content="L’appli d’Ilam NRV, pensée pour nous, les femmes : cycle, post-partum, ménopause. Accès en avant-première, tout est offert jusqu’au 1er janvier.">
+  <title>Entre dans l’appli — ILAM.NRV</title>
   <link rel="icon" type="image/svg+xml" href="https://customer-assets-39nsmqrw.emergentagent.net/wingman/59fffc21-75c6-4daf-b62d-70c28192cab5/attachments/b3d185df51384b5f903a141d37451ae3_favicon.svg">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -13,7 +13,13 @@
   <link rel="stylesheet" href="styles.css?v=8">
   <link rel="stylesheet" href="challenge.css?v=8">
   <link rel="stylesheet" href="leads.css?v=1">
-  <script src="appli.js?v=1" defer></script>
+  <style>
+    .ap-cta { display: inline-flex; align-items: center; justify-content: center; gap: .6rem; margin-top: 2rem; padding: 1.1rem 2rem; border-radius: 999px; background: var(--violet); border: 1px solid var(--violet); color: var(--paper); font: 700 1.05rem var(--sans); text-decoration: none; }
+    .ap-cta:hover { filter: brightness(1.12); }
+    .ap-cta-note { margin: .8rem 0 0; color: var(--muted); font: .72rem var(--mono); letter-spacing: .08em; text-transform: uppercase; }
+    @media (max-width: 480px) { .ap-cta { display: flex; width: 100%; } }
+  </style>
+  <script src="appli.js?v=2" defer></script>
   <script data-goatcounter="https://ilamnrv.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
   <script src="track.js?v=1" defer></script>
 </head>
@@ -26,10 +32,12 @@
 
   <main id="main">
     <section class="lm-hero section-dark" aria-labelledby="ap-title">
-      <p class="eyebrow">MON APPLI · OUVERTURE LE 15 DÉCEMBRE</p>
-      <h1 id="ap-title">PENSÉE POUR NOUS,<br>LES FEMMES.<br><span>RÉSERVE TA PLACE.</span></h1>
+      <p class="eyebrow">MON APPLI · ACCÈS EN AVANT-PREMIÈRE</p>
+      <h1 id="ap-title">PENSÉE POUR NOUS,<br>LES FEMMES.<br><span>ENTRE MAINTENANT.</span></h1>
       <p class="lm-lead">Ton corps change : chaque mois avec ton cycle, après une grossesse, à la ménopause. Les programmes classiques font comme si de rien n’était. Mon appli, non : elle s’adapte à toi. Pas l’inverse.</p>
       <ul class="lm-meta"><li>Cycle</li><li>Post-partum</li><li>Ménopause</li></ul>
+      <a class="ap-cta" href="https://team-nrv-app.vercel.app/?from=cardio">J’entre dans l’appli <span aria-hidden="true">→</span></a>
+      <p class="ap-cta-note">Tout est offert jusqu’au 1er janvier. Sans carte bancaire.</p>
     </section>
 
     <section class="lm-body section-olive">
@@ -47,21 +55,23 @@
 
         <div>
           <form class="ch-card" id="ap-form" novalidate>
-            <div class="form-heading"><span>JE RÉSERVE MA PLACE</span><span>NRV — APPLI</span></div>
+            <div class="form-heading"><span>RESTE AU COURANT</span><span>NRV — APPLI</span></div>
+            <p class="ch-privacy">Tu veux aussi mes conseils et les nouveautés de l’appli par email ? Laisse-moi ton prénom et ton email.</p>
             <label for="ap-name">Prénom *</label>
             <input id="ap-name" name="first_name" autocomplete="given-name" maxlength="40" required placeholder="Ton prénom">
             <label for="ap-email">Email *</label>
             <input id="ap-email" name="email" type="email" inputmode="email" autocomplete="email" maxlength="120" required placeholder="toi@exemple.fr">
-            <label class="ch-consent"><input type="checkbox" id="ap-consent" required> <span>J’accepte d’être prévenue de l’ouverture de l’appli et de recevoir les conseils et les offres d’Ilam NRV par email. Désinscription en 1 clic. *</span></label>
-            <p class="ch-privacy">Réserver est gratuit et ne t’engage à rien. Ton email reste chez moi, il n’est jamais vendu ni partagé.</p>
-            <button class="button button-primary ch-submit" type="submit">Je réserve ma place <span aria-hidden="true">→</span></button>
+            <label class="ch-consent"><input type="checkbox" id="ap-consent" required> <span>J’accepte de recevoir les conseils, les nouveautés de l’appli et les offres d’Ilam NRV par email. Désinscription en 1 clic. *</span></label>
+            <p class="ch-privacy">C’est gratuit et ça ne t’engage à rien. Ton email reste chez moi, il n’est jamais vendu ni partagé.</p>
+            <button class="button button-primary ch-submit" type="submit">Je reste au courant <span aria-hidden="true">→</span></button>
             <p class="ch-status" id="ap-status" role="status" aria-live="polite"></p>
           </form>
 
           <div class="ch-card" id="ap-done" hidden>
             <div class="form-heading"><span>C’EST NOTÉ</span><span>NRV — APPLI</span></div>
-            <p class="ch-hello" id="ap-hello">Ta place est réservée.</p>
-            <p>Tu seras prévenue en premier à l’ouverture, le 15 décembre.</p>
+            <p class="ch-hello" id="ap-hello">C’est noté.</p>
+            <p>Et maintenant, entre dans l’appli : ta première séance t’attend.</p>
+            <a class="ap-cta" href="https://team-nrv-app.vercel.app/?from=cardio">J’entre dans l’appli <span aria-hidden="true">→</span></a>
             <p class="ch-privacy">Avec moi, t’as pas le choix. Et c’est exactement pour ça que tu vas y arriver.</p>
           </div>
         </div>
