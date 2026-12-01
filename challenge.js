@@ -252,7 +252,7 @@
   }
 
   // ---------- Fin des inscriptions (décision d'Ilam du 28/11 : mardi 1er décembre à 0h, heure de Paris) ----------
-  const SIGNUP_CLOSE = Date.parse("2026-11-30T23:00:00Z");
+  const SIGNUP_CLOSE = Date.parse("2026-12-03T23:00:00Z");
   function signupClosed() { return !TEST_MODE && Date.now() >= SIGNUP_CLOSE; }
   function closeSignup() {
     $("join-form").hidden = true;
