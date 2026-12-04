@@ -1,0 +1,49 @@
+/* Animations du site ILAM.NRV : même DA, on ajoute seulement le mouvement.
+   Tout reste lisible sans JavaScript et sans animation (réglage « réduire les animations »). */
+
+/* Arrivée de l'accueil */
+.hero h1 { animation: nrv-rise .9s cubic-bezier(.2, .8, .2, 1) both; }
+.hero h1 span { display: inline-block; animation: nrv-rise .9s cubic-bezier(.2, .8, .2, 1) .15s both; }
+.hero .eyebrow { animation: nrv-fade .6s .05s both; }
+.hero .hero-lead { animation: nrv-fade .7s .45s both; }
+.hero .hero-text { animation: nrv-fade .7s .6s both; }
+.hero .hero-actions { animation: nrv-fade .7s .75s both; }
+.hero .hero-note { animation: nrv-fade .7s .9s both; }
+.hero .hero-photo { animation: nrv-photo 1.4s cubic-bezier(.2, .8, .2, 1) both; }
+@keyframes nrv-rise { from { opacity: 0; transform: translateY(40%); } to { opacity: 1; transform: none; } }
+@keyframes nrv-fade { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+@keyframes nrv-photo { from { opacity: 0; transform: scale(1.06); } to { opacity: 1; transform: none; } }
+
+/* Bouton principal qui pulse */
+.hero .button-primary, .nav-cta { position: relative; }
+.hero .button-primary::after, .nav-cta::after { content: ""; position: absolute; inset: -1px; border: 1px solid var(--khaki); pointer-events: none; animation: nrv-ping 2.4s ease-out 1.5s infinite; }
+.nav-cta::after { border-color: var(--paper); }
+@keyframes nrv-ping { 0% { opacity: .9; transform: scale(1); } 100% { opacity: 0; transform: scale(1.12, 1.45); } }
+
+/* Bande qui défile */
+.nrv-ticker { overflow: hidden; border-block: 1px solid var(--line); background: var(--olive-deep); padding-block: .9rem; }
+.nrv-track { display: flex; gap: 2.2rem; width: max-content; animation: nrv-slide 28s linear infinite; font: 400 clamp(1.6rem, 3.2vw, 2.4rem) / 1 var(--display); letter-spacing: .03em; white-space: nowrap; color: var(--paper); }
+.nrv-track i { font-style: normal; color: var(--violet); }
+@keyframes nrv-slide { to { transform: translateX(-50%); } }
+
+/* Apparition au défilement (seulement si le JavaScript tourne) */
+.nrv-js .nrv-reveal { opacity: 0; transform: translateY(28px); transition: opacity .8s ease, transform .8s cubic-bezier(.2, .8, .2, 1); }
+.nrv-js .nrv-reveal.is-in { opacity: 1; transform: none; }
+.nrv-js .photo-frame.nrv-reveal img { transform: scale(1.08); transition: transform 1.4s cubic-bezier(.2, .8, .2, 1); }
+.nrv-js .photo-frame.nrv-reveal.is-in img { transform: none; }
+
+/* Cartes des programmes qui se soulèvent */
+.program-card { transition: transform .25s ease, border-color .25s ease; }
+.program-card:hover { transform: translateY(-6px); border-color: var(--violet); }
+
+/* Dossards de la Team qui s'allument un par un */
+.nrv-js .roster-grid .roster-tag { opacity: 0; transform: scale(.85); }
+.nrv-js .roster-grid.is-in .roster-tag { animation: nrv-lit .4s cubic-bezier(.3, 1.4, .5, 1) both; animation-delay: calc(var(--i, 0) * 35ms); }
+@keyframes nrv-lit { from { opacity: 0; transform: scale(.85); } to { opacity: 1; transform: none; } }
+.roster-counter { font-variant-numeric: tabular-nums; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+  .nrv-js .nrv-reveal, .nrv-js .roster-grid .roster-tag { opacity: 1 !important; transform: none !important; }
+  .nrv-js .photo-frame.nrv-reveal img { transform: none !important; }
+}
