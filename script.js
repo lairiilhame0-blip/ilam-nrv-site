@@ -8,7 +8,8 @@ const teamRoster = [
   "Linda", "Marjo", "Hind", "Rachida", "Sabrina", "Ekram", "Zineb", "Julie", "Sabrina 2",
   "Florange", "Ummu", "Aya", "Nafissa", "Nassima", "Khadija", "Diama", "Amina", "Émilie",
   "Myriam", "Ronie", "Nadia", "Hasnaa", "Fatou", "Eve", "Samira", "Nacéra", "Audrey", "Astou",
-  "Blandine", "Joanna", "Sofia", "Fadma", "Soukaina", "Sylvie", "Coralie", "Léa", "Wafa", "Souadou", "Abla", "Sonia", "Clem"
+  "Blandine", "Joanna", "Sofia", "Fadma", "Soukaina", "Sylvie", "Coralie", "Léa", "Wafa", "Souadou", "Abla", "Sonia", "Clem",
+  "Mariam", "Mona", "Élisabeth", "Félanie"
 ];
 const roster = document.querySelector("#team-roster");
 teamRoster.forEach((name, index) => {
