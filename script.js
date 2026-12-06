@@ -106,7 +106,7 @@ contactForm.addEventListener("submit", async (event) => {
   try {
     const response = await submitToFormSubmit(contactForm);
     if (!response.ok) throw new Error("Form submission failed");
-    formStatus.textContent = "Merci pour ton message ! Je reviens vers toi très vite.";
+    formStatus.textContent = "Candidature reçue ! Je la lis et je te rappelle très vite.";
     contactForm.reset();
   } catch {
     showFormError(formStatus);
