@@ -317,3 +317,10 @@ button, input, select, textarea { font: inherit; }
   .action-gallery-grid { gap: .65rem; }
   .action-photo { aspect-ratio: 4 / 5; }
 }
+
+/* Accueil fait main (06/12) */
+:root { --neon: #C8FF2E; }
+.hero .hero-lead { margin: 1.6rem 0 .4rem; font: clamp(2rem, 4.4vw, 3.4rem)/.95 var(--display); font-weight: 400; letter-spacing: .01em; }
+.hero .hero-text { max-width: 400px; margin: .9rem 0 1.8rem; color: #c6c6bd; font-size: 1rem; line-height: 1.5; }
+.hero .visual-index { justify-self: start; display: flex; align-items: center; gap: .7rem; font-size: .7rem; letter-spacing: .06em; }
+.neon-stamp { border: 1px solid var(--neon); padding: .2rem .45rem; color: var(--neon); }
