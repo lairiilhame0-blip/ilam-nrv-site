@@ -330,3 +330,12 @@ button, input, select, textarea { font: inherit; }
 
 /* Palmarès sous l'accroche (déc. 2026) */
 .hero-proof { margin: 1.6rem 0 0; max-width: 520px; color: var(--khaki); font: .7rem/1.7 var(--mono); letter-spacing: .12em; text-transform: uppercase; }
+
+/* Chiffres du Challenge Cardio NRV (déc. 2026) */
+.defi-stats { max-width: 1270px; margin: 0 auto 2.5rem; border-top: 1px solid var(--line); padding-top: 1.6rem; }
+.defi-stats .eyebrow { margin-bottom: 1rem; color: var(--khaki); }
+.defi-stats ul { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; margin: 0; padding: 0; list-style: none; }
+.defi-stats li strong { display: block; font: clamp(2.6rem, 6vw, 4.5rem)/.9 var(--display); color: var(--paper); }
+.defi-stats li span { display: block; margin-top: .4rem; color: #c6c6bd; font: .68rem/1.4 var(--mono); letter-spacing: .1em; text-transform: uppercase; }
+.defi-mensuel { margin: 1.6rem 0 0; color: #d6d5cc; font-size: 1rem; }
+.defi-mensuel strong { display: inline; font: inherit; font-weight: 600; color: var(--khaki); }
