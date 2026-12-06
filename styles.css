@@ -327,3 +327,6 @@ button, input, select, textarea { font: inherit; }
 .methode-steps { margin-top: 2.5rem; }
 .methode-cta { max-width: 1270px; margin: 0 auto; }
 .methode h2 span { color: var(--khaki); }
+
+/* Palmarès sous l'accroche (déc. 2026) */
+.hero-proof { margin: 1.6rem 0 0; max-width: 520px; color: var(--khaki); font: .7rem/1.7 var(--mono); letter-spacing: .12em; text-transform: uppercase; }
