@@ -317,3 +317,7 @@ button, input, select, textarea { font: inherit; }
   .action-gallery-grid { gap: .65rem; }
   .action-photo { aspect-ratio: 4 / 5; }
 }
+
+/* Accroche « douleur » (déc. 2026) : phrase plus longue que le nom, taille réduite */
+.hero h1.hero-pain { font-size: clamp(2.6rem, 4.6vw, 4.4rem); line-height: .92; }
+@media (max-width: 600px) { .hero h1.hero-pain { font-size: clamp(2.3rem, 10vw, 3.1rem); } }
