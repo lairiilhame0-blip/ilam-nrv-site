@@ -32,7 +32,7 @@ const mainNav = document.querySelector(".main-nav");
 
 // Load the approved reviews after the main deferred script.
 const approvedReviewsScript = document.createElement('script');
-approvedReviewsScript.src = 'reviews.js?v=1';
+approvedReviewsScript.src = 'reviews.js?v=2';
 approvedReviewsScript.defer = true;
 document.body.append(approvedReviewsScript);
 
@@ -131,6 +131,7 @@ reviewForm.addEventListener("submit", async (event) => {
   reviewStatus.textContent = "Envoi en cours…";
   try {
     const data = new FormData(reviewForm);
+    if (data.get("_honey")) { reviewStatus.textContent = "Merci !"; reviewForm.reset(); return; }
     const response = await fetch("https://cgpqkeuxdhkydkheqmja.supabase.co/rest/v1/rpc/submit_avis", {
       method: "POST",
       headers: { apikey: "sb_publishable_RktySkz4hVgMCdM8EKS4Aw_o5-29vI3", Authorization: "Bearer sb_publishable_RktySkz4hVgMCdM8EKS4Aw_o5-29vI3", "Content-Type": "application/json" },
@@ -139,8 +140,13 @@ reviewForm.addEventListener("submit", async (event) => {
     if (!response.ok) throw new Error("Review submission failed");
     // Copie par mail en plus (si le service répond), sans bloquer l'avis.
     submitToFormSubmit(reviewForm).catch(() => {});
-    reviewStatus.textContent = "Merci ! Ton avis sera relu avant publication.";
+    reviewStatus.textContent = "Merci guerrière ! Ton avis est en ligne.";
     reviewForm.reset();
+    const grid = document.querySelector("#review-grid");
+    if (grid && typeof addReviewCard === "function") {
+      addReviewCard(grid, String(data.get("prenom")).trim(), String(data.get("message")).split(/\n+/).filter(Boolean), true);
+      if (typeof showReviewSection === "function") showReviewSection(document.querySelector("#avis"));
+    }
     delete ratingOptions.dataset.rating;
   } catch {
     showFormError(reviewStatus);

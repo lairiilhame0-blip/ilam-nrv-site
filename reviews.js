@@ -24,32 +24,57 @@ const LIVE_REVIEWS = [
     "Blague à part ce qui me marque le plus aujourd’hui c’est de voir à quel point tout ça a changé mon quotidien. Que ce soit en cuisinant, en jardinant ou même pendant les vacances avec mes enfants cet été, je me suis rendu compte que beaucoup de gestes étaient devenus plus simples, plus faciles, plus fluides. Ce sont des petites choses mais qui font une vraie différence au quotidien."
   ] }
 ];
-(function () {
-  const section = document.querySelector('#avis');
-  const grid = document.querySelector('#review-grid');
-  const nav = document.querySelector('.main-nav');
-  if (!section || !grid || !LIVE_REVIEWS.length) return;
-  LIVE_REVIEWS.forEach((review) => {
-    const card = document.createElement('figure');
-    card.className = 'review-card';
-    const quote = document.createElement('blockquote');
-    review.paragraphs.forEach((text) => {
-      const paragraph = document.createElement('p');
-      paragraph.textContent = text;
-      quote.append(paragraph);
-    });
-    const caption = document.createElement('figcaption');
-    const name = document.createElement('strong');
-    name.textContent = review.name;
-    caption.append(name);
-    card.append(quote, caption);
-    grid.append(card);
+function addReviewCard(grid, name, paragraphs, first) {
+  const card = document.createElement('figure');
+  card.className = 'review-card';
+  const quote = document.createElement('blockquote');
+  paragraphs.forEach((text) => {
+    const paragraph = document.createElement('p');
+    paragraph.textContent = text;
+    quote.append(paragraph);
   });
+  const caption = document.createElement('figcaption');
+  const strong = document.createElement('strong');
+  strong.textContent = name;
+  caption.append(strong);
+  card.append(quote, caption);
+  if (first && grid.firstChild) grid.insertBefore(card, grid.firstChild); else grid.append(card);
+}
+function showReviewSection(section) {
   section.hidden = false;
+  const nav = document.querySelector('.main-nav');
   if (nav && !nav.querySelector('a[href="#avis"]')) {
     const link = document.createElement('a');
     link.href = '#avis';
     link.textContent = 'Avis';
     nav.insertBefore(link, nav.querySelector('a[href="#contact"]'));
   }
+}
+// Avis laissés sur le site : publiés directement (choix d'Ilam, 07/12/2026).
+async function loadSiteReviews() {
+  const section = document.querySelector('#avis');
+  const grid = document.querySelector('#review-grid');
+  if (!section || !grid) return;
+  try {
+    const key = 'sb_publishable_RktySkz4hVgMCdM8EKS4Aw_o5-29vI3';
+    const res = await fetch('https://cgpqkeuxdhkydkheqmja.supabase.co/rest/v1/rpc/get_avis', {
+      method: 'POST',
+      headers: { apikey: key, Authorization: 'Bearer ' + key, 'Content-Type': 'application/json' },
+      body: '{}'
+    });
+    if (!res.ok) return;
+    const rows = await res.json();
+    if (!Array.isArray(rows) || !rows.length) return;
+    rows.slice().reverse().forEach((r) => addReviewCard(grid, r.prenom, String(r.message).split(/\n+/).filter(Boolean), true));
+    showReviewSection(section);
+  } catch (e) { /* les avis fixes restent affichés */ }
+}
+window.loadSiteReviews = loadSiteReviews;
+(function () {
+  const section = document.querySelector('#avis');
+  const grid = document.querySelector('#review-grid');
+  if (!section || !grid) return;
+  LIVE_REVIEWS.forEach((review) => addReviewCard(grid, review.name, review.paragraphs, false));
+  if (LIVE_REVIEWS.length) showReviewSection(section);
+  loadSiteReviews();
 })();
