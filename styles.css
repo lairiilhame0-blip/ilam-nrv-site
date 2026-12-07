@@ -148,7 +148,7 @@ button, input, select, textarea { font: inherit; }
 .form-submit:disabled { opacity: .6; cursor: wait; }
 .form-status { min-height: 1.6rem; margin: .9rem 0 0; color: var(--paper); font: .72rem var(--mono); }
 .form-privacy { margin: 0; color: #aaa99d; font: .58rem var(--mono); }
-.site-footer { display: grid; grid-template-columns: 1fr 1fr 1fr; align-items: center; gap: 2rem; padding: 3rem var(--gutter) 1.5rem; border-top: 1px solid var(--line); background: var(--black); }
+.site-footer { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 2rem; padding: 3rem var(--gutter) 1.5rem; border-top: 1px solid var(--line); background: var(--black); }
 .footer-brand { justify-self: start; }
 .site-footer > p { margin: 0; color: #aaa99d; font: .68rem/1.6 var(--mono); }
 .site-footer > p span { color: var(--paper); }
