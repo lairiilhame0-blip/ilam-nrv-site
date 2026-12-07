@@ -130,8 +130,15 @@ reviewForm.addEventListener("submit", async (event) => {
   submitButton.disabled = true;
   reviewStatus.textContent = "Envoi en cours…";
   try {
-    const response = await submitToFormSubmit(reviewForm);
+    const data = new FormData(reviewForm);
+    const response = await fetch("https://cgpqkeuxdhkydkheqmja.supabase.co/rest/v1/rpc/submit_avis", {
+      method: "POST",
+      headers: { apikey: "sb_publishable_RktySkz4hVgMCdM8EKS4Aw_o5-29vI3", Authorization: "Bearer sb_publishable_RktySkz4hVgMCdM8EKS4Aw_o5-29vI3", "Content-Type": "application/json" },
+      body: JSON.stringify({ p_prenom: data.get("prenom"), p_note: Number(data.get("rating")), p_programme: data.get("program") || null, p_message: data.get("message"), p_consent: data.get("consent") === "oui" })
+    });
     if (!response.ok) throw new Error("Review submission failed");
+    // Copie par mail en plus (si le service répond), sans bloquer l'avis.
+    submitToFormSubmit(reviewForm).catch(() => {});
     reviewStatus.textContent = "Merci ! Ton avis sera relu avant publication.";
     reviewForm.reset();
     delete ratingOptions.dataset.rating;
