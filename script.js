@@ -105,8 +105,20 @@ contactForm.addEventListener("submit", async (event) => {
   submitButton.disabled = true;
   formStatus.textContent = "Envoi en cours…";
   try {
-    const response = await submitToFormSubmit(contactForm);
+    const data = new FormData(contactForm);
+    if (data.get("_honey")) { formStatus.textContent = "Candidature reçue ! Je la lis et je te rappelle très vite."; contactForm.reset(); return; }
+    // Candidature enregistrée dans Supabase (l'ancien service mail ne livre plus depuis le 12/11).
+    const SB = "https://cgpqkeuxdhkydkheqmja.supabase.co";
+    const KEY = "sb_publishable_RktySkz4hVgMCdM8EKS4Aw_o5-29vI3";
+    const response = await fetch(SB + "/rest/v1/rpc/submit_candidature", {
+      method: "POST",
+      headers: { apikey: KEY, Authorization: "Bearer " + KEY, "Content-Type": "application/json" },
+      body: JSON.stringify({ p_prenom: data.get("firstName"), p_email: data.get("email"), p_telephone: data.get("phone"), p_niveau: data.get("niveau"), p_objectif: data.get("objectif_3_mois"), p_budget: data.get("budget"), p_attire: data.get("goal"), p_quand: data.get("time") })
+    });
     if (!response.ok) throw new Error("Form submission failed");
+    // Mail d'alerte à Ilam (Brevo), puis copie par l'ancien service si jamais il repart. Rien ne bloque la candidate.
+    fetch(SB + "/functions/v1/candidature-alerte", { method: "POST", headers: { "Content-Type": "application/json", apikey: KEY }, body: "{}", keepalive: true }).catch(() => {});
+    submitToFormSubmit(contactForm).catch(() => {});
     formStatus.textContent = "Candidature reçue ! Je la lis et je te rappelle très vite.";
     contactForm.reset();
   } catch {
