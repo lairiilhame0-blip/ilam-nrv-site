@@ -26,3 +26,18 @@
   .offer-card .button { align-self: stretch; }
   .offer-card h3 { font-size: clamp(2.6rem, 12vw, 3.6rem); }
 }
+.offres-promise { max-width: 1270px; margin: 2.4rem auto 0; padding-top: 1.6rem; border-top: 1px solid var(--line); }
+.offres-promise p { margin: 0 0 .6rem; color: var(--paper); font-size: 1.05rem; }
+.offres-promise strong { color: var(--violet); font-weight: 600; }
+/* Mon histoire */
+.histoire { align-items: start; }
+.histoire .about-copy { max-width: 640px; }
+.histoire h2 span { color: var(--violet); }
+.histoire-chapters { display: grid; gap: 1.4rem; margin: 2.4rem 0 2rem; }
+.chapter { padding-left: 1.2rem; border-left: 2px solid var(--line); }
+.chapter:nth-child(2) { border-left-color: var(--violet); }
+.chapter h3 { margin: 0 0 .35rem; font: 1.9rem/1 var(--display); letter-spacing: .02em; text-transform: uppercase; }
+.chapter p { margin: 0; color: #d0d0c5; font-size: .95rem; line-height: 1.65; }
+.histoire .about-credential { display: flex; flex-wrap: wrap; gap: .6rem; }
+.histoire-photo { position: sticky; top: 100px; }
+@media (max-width: 1050px) { .histoire-photo { position: relative; top: 0; } }
