@@ -6,7 +6,8 @@
 .offer-card.is-elite { background: #141410; box-shadow: inset 0 3px 0 var(--violet); }
 .offer-tag { display: flex; justify-content: space-between; gap: 1rem; flex-wrap: wrap; margin: 0; color: var(--muted); font: .62rem var(--mono); letter-spacing: .14em; text-transform: uppercase; }
 .offer-card.is-elite .offer-tag span:last-child { color: var(--violet); }
-.offer-card h3 { margin: 0; font: clamp(4rem, 7vw, 6.2rem)/.85 var(--display); letter-spacing: .01em; text-transform: uppercase; }
+.offer-card { min-width: 0; overflow: hidden; }
+.offer-card h3 { margin: 0; font: clamp(3rem, 4.6vw, 4.8rem)/.9 var(--display); letter-spacing: .01em; text-transform: uppercase; overflow-wrap: anywhere; }
 .offer-card.is-elite h3 { color: var(--violet); }
 .offer-hook { margin: 0; color: var(--paper); font-size: 1.05rem; }
 .offer-card ul { margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--line); }
@@ -18,4 +19,5 @@
 @media (max-width: 800px) {
   .offer-cards { grid-template-columns: minmax(0, 1fr); }
   .offer-card .button { align-self: stretch; }
+  .offer-card h3 { font-size: clamp(2.6rem, 12vw, 3.6rem); }
 }
