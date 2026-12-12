@@ -14,7 +14,7 @@
     { km: 25, name: "MI-PARCOURS", line: "25 km. Je ne lâche rien." },
     { km: 50, name: "FINISHER", line: "50 km en 7 jours. Zone de confort : explosée." }
   ];
-  const NEON = "#c8ff2e", VIOLET = "#b026ff", PAPER = "#f4f1e8", MUTED = "#b6b7a6";
+  const NEON = "#c8ff2e", VIOLET = "#b98fb5", PAPER = "#f4f1e8", MUTED = "#b6b7a6";
   let lastKey = "";
 
   function read(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
@@ -28,7 +28,7 @@
     // Tout le contenu tient entre y=270 et y=1650 : zones hautes et basses d'une story Instagram laissées libres.
     const CY = 830;
     const glow = g.createRadialGradient(W / 2, CY, 60, W / 2, CY, 720);
-    glow.addColorStop(0, "rgba(176,38,255,.35)"); glow.addColorStop(1, "rgba(176,38,255,0)");
+    glow.addColorStop(0, "rgba(185,143,181,.35)"); glow.addColorStop(1, "rgba(185,143,181,0)");
     g.fillStyle = glow; g.fillRect(0, 0, W, H);
     g.textAlign = "center";
     const D = "'Bebas Neue', Impact, sans-serif", M = "'Space Mono', monospace";

@@ -120,24 +120,24 @@
 
 /* Néons, avec parcimonie (section offre) */
 .challenge-page { --neon: #c8ff2e; }
-.ch-next .ch-h2 span { color: var(--violet); text-shadow: 0 0 18px rgba(176, 38, 255, .55); }
+.ch-next .ch-h2 span { color: var(--violet); text-shadow: 0 0 18px rgba(185, 143, 181, .55); }
 .ch-next .ch-pack { border-color: var(--neon); box-shadow: 0 0 22px rgba(200, 255, 46, .18), inset 0 0 18px rgba(200, 255, 46, .06); }
 .ch-next .ch-pack .ch-offer-tag { color: var(--neon); }
 .ch-next .ch-pack strong { color: var(--neon); }
 .ch-next .ch-pack-title span { color: var(--neon); text-shadow: 0 0 18px rgba(200, 255, 46, .45); }
-.ch-offer.is-main { border-color: var(--violet); box-shadow: 0 0 26px rgba(176, 38, 255, .28); }
-.ch-offer.is-main .ch-offer-price { color: var(--violet); text-shadow: 0 0 14px rgba(176, 38, 255, .45); }
+.ch-offer.is-main { border-color: var(--violet); box-shadow: 0 0 26px rgba(185, 143, 181, .28); }
+.ch-offer.is-main .ch-offer-price { color: var(--violet); text-shadow: 0 0 14px rgba(185, 143, 181, .45); }
 .ch-offer.is-main .ch-places { color: var(--neon); }
 .ch-offer.is-main .button-primary { background: var(--neon); border-color: var(--neon); color: var(--black); box-shadow: 0 0 18px rgba(200, 255, 46, .35); }
 
 /* Néons, avec parcimonie (reste de la page) */
-.ch-hero h1 span { text-shadow: 0 0 22px rgba(176, 38, 255, .6); }
+.ch-hero h1 span { text-shadow: 0 0 22px rgba(185, 143, 181, .6); }
 .ch-facts div:first-child dd { color: var(--neon); text-shadow: 0 0 14px rgba(200, 255, 46, .4); }
 #hero-cta, .ch-submit { background: var(--neon); border-color: var(--neon); color: var(--black); box-shadow: 0 0 18px rgba(200, 255, 46, .3); }
 .ch-total #my-total { color: var(--neon); text-shadow: 0 0 16px rgba(200, 255, 46, .4); }
 .ch-progress-fill { background: var(--neon); box-shadow: 0 0 12px rgba(200, 255, 46, .5); }
-.ch-progress.is-done .ch-progress-fill { box-shadow: 0 0 14px rgba(176, 38, 255, .6); }
-.ch-board-list li.is-done .ch-board-km { text-shadow: 0 0 10px rgba(176, 38, 255, .5); }
+.ch-progress.is-done .ch-progress-fill { box-shadow: 0 0 14px rgba(185, 143, 181, .6); }
+.ch-board-list li.is-done .ch-board-km { text-shadow: 0 0 10px rgba(185, 143, 181, .5); }
 
 /* Médailles et niveau 2 */
 .ch-medals { margin-top: 2rem; padding: 1.2rem; border: 1px solid var(--line); background: var(--black); }
@@ -150,7 +150,7 @@
 .ch-medal .button { width: 100%; min-height: 44px; padding: .5rem; font-size: .55rem; gap: .4rem; }
 .ch-medal.is-on img { border-color: var(--neon); box-shadow: 0 0 14px rgba(200, 255, 46, .25); }
 .ch-level2 { margin-top: 1.2rem; padding: 1rem; border: 1px dashed var(--line); }
-.ch-level2.is-open { border: 2px solid var(--violet); box-shadow: 0 0 22px rgba(176, 38, 255, .3); }
+.ch-level2.is-open { border: 2px solid var(--violet); box-shadow: 0 0 22px rgba(185, 143, 181, .3); }
 .ch-level2 h3 { margin: .3rem 0; font: 1.8rem/1 var(--display); }
 .ch-level2.is-open h3 { color: var(--violet); }
 .ch-level2 p { margin: .3rem 0; }
