@@ -15,9 +15,7 @@
 @keyframes nrv-photo { from { opacity: 0; transform: scale(1.06); } to { opacity: 1; transform: none; } }
 
 /* Bouton principal qui pulse */
-.hero .button-primary, .nav-cta { position: relative; }
-.hero .button-primary::after, .nav-cta::after { content: ""; position: absolute; inset: -1px; border: 1px solid var(--khaki); pointer-events: none; animation: nrv-ping 2.4s ease-out 1.5s infinite; }
-.nav-cta::after { border-color: var(--paper); }
+/* Bouton Postule : plus de pulsation (demande d'Ilam, 14/12/2026) */
 @keyframes nrv-ping { 0% { opacity: .9; transform: scale(1); } 100% { opacity: 0; transform: scale(1.12, 1.45); } }
 
 /* Bande qui défile */

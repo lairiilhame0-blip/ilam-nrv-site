@@ -73,3 +73,7 @@
 @media (max-width: 800px) { .fit-grid, .process-steps { grid-template-columns: minmax(0, 1fr); } }
 html, body { overflow-x: clip; }
 .hero h1.hero-pain span { color: var(--violet); }
+
+/* Bouton Postule sous Signature et Élite (14/12/2026) */
+.offres-cta { max-width: 1270px; margin: 2rem auto 0; text-align: center; }
+@media (max-width: 800px) { .offres-cta .button { width: 100%; } }
