@@ -72,3 +72,4 @@
 @media (max-width: 1050px) { .process-steps { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 800px) { .fit-grid, .process-steps { grid-template-columns: minmax(0, 1fr); } }
 html, body { overflow-x: clip; }
+.hero h1.hero-pain span { color: var(--violet); }
