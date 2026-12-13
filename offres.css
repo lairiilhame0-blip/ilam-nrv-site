@@ -44,3 +44,30 @@
 .histoire .about-credential { display: flex; flex-wrap: wrap; gap: .6rem; }
 .histoire-photo { position: sticky; top: 100px; }
 @media (max-width: 1050px) { .histoire-photo { position: relative; top: 0; } }
+/* C'est pour toi si */
+.fit-grid { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 1.2rem; max-width: 1270px; margin: 0 auto; }
+.fit-list { margin: 0; padding: 0; list-style: none; }
+.fit-list li { display: flex; gap: .9rem; padding: 1rem 0; border-bottom: 1px solid var(--line); font-size: 1.05rem; color: var(--paper); }
+.fit-list li::before { content: "✓"; color: var(--khaki); font-weight: 700; }
+.fit-no { padding: 1.4rem 1.6rem; border: 1px solid var(--line); align-self: start; }
+.fit-title { margin: 0 0 .4rem; color: var(--violet); font: 1.6rem/1 var(--display); letter-spacing: .02em; text-transform: uppercase; }
+.fit-no .fit-list li { font-size: .95rem; color: #d0d0c5; }
+.fit-no .fit-list li::before { content: "✕"; color: var(--violet); }
+/* Comment ça se passe */
+.process .section-heading h2 span, .faq .section-heading h2 span, .pour-toi .section-heading h2 span { color: var(--violet); }
+.process-steps { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1px; max-width: 1270px; margin: 0 auto; padding: 0; list-style: none; border: 1px solid var(--line); background: var(--line); }
+.process-steps li { padding: 1.6rem; background: var(--black); display: flex; flex-direction: column; gap: .5rem; }
+.process-steps strong { font: 1.8rem/1 var(--display); letter-spacing: .02em; text-transform: uppercase; }
+.process-steps p { margin: 0; color: #d0d0c5; font-size: .93rem; }
+.process-note { max-width: 1270px; margin: 1.4rem auto; color: var(--violet); font: .75rem var(--mono); letter-spacing: .14em; text-transform: uppercase; }
+/* FAQ */
+.faq-list { max-width: 900px; margin: 0 auto; }
+.faq-list details { border-top: 1px solid var(--line); padding: 1.1rem 0; }
+.faq-list details:last-child { border-bottom: 1px solid var(--line); }
+.faq-list summary { cursor: pointer; list-style: none; display: flex; justify-content: space-between; gap: 1rem; font: clamp(1.6rem, 3vw, 2.2rem)/1.05 var(--display); letter-spacing: .02em; text-transform: uppercase; }
+.faq-list summary::-webkit-details-marker { display: none; }
+.faq-list summary::after { content: "+"; color: var(--violet); }
+.faq-list details[open] summary::after { content: "–"; }
+.faq-list p { margin: .8rem 0 0; color: #d0d0c5; max-width: 65ch; }
+@media (max-width: 1050px) { .process-steps { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 800px) { .fit-grid, .process-steps { grid-template-columns: minmax(0, 1fr); } }
