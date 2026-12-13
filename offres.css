@@ -71,3 +71,4 @@
 .faq-list p { margin: .8rem 0 0; color: #d0d0c5; max-width: 65ch; }
 @media (max-width: 1050px) { .process-steps { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 800px) { .fit-grid, .process-steps { grid-template-columns: minmax(0, 1fr); } }
+html, body { overflow-x: clip; }
