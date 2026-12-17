@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0b0b0b">
 <title>Ilam Junior</title>
-<meta name="description" content="Discute 2 minutes avec Ilam Junior, l’IA d’ilam.nrv. Si tu veux, Ilam t’appelle.">
+<meta name="description" content="Discute 2 minutes avec Ilam Junior, l’IA d’ilam.nrv. Si ça te parle, tu postules.">
 <meta property="og:title" content="Ilam Junior, l’IA d’ilam.nrv">
-<meta property="og:description" content="2 minutes pour faire le point. Ensuite, si tu veux, Ilam t’appelle.">
+<meta property="og:description" content="2 minutes pour faire le point. Si ça te parle, tu postules et Ilam t’appelle.">
 <link rel="canonical" href="https://ilamnrv.fr/junior">
 <link href="https://fonts.googleapis.com/css2?family=Doto:wght@900&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -103,19 +103,19 @@ function fin(k,d){
   const v=d.split('|').map(x=>x.trim()),q=el('form');
   q.innerHTML='<label>Ton prénom<input id="prenom" autocomplete="given-name" maxlength="60" required></label><label>Ton mail<input id="email" type="email" autocomplete="email" maxlength="120" required></label><label>Ton numéro (WhatsApp)<input id="tel" type="tel" autocomplete="tel" maxlength="30" pattern="[0-9+ .()\\-]{10,30}" required></label><label>L’après-midi, quand est-ce que ça t’arrange ?<input id="quand" maxlength="120" placeholder="Ex. mardi après 15 h"></label><label class="ok"><input id="accord" type="checkbox" required><span>J’ai 18 ans ou plus. J’accepte qu’Ilam reçoive un résumé de cette discussion et me contacte par téléphone, mail ou WhatsApp au sujet de l’accompagnement.</span></label>';
   const er=el('p','err');er.hidden=true;er.setAttribute('role','alert');
-  const b=btn('Je veux bien être appelée','go',async()=>{if(!q.reportValidity())return;b.disabled=true;er.hidden=true;
+  const b=btn('Je postule','go',async()=>{if(!q.reportValidity())return;b.disabled=true;er.hidden=true;
     const n=['Ce qui lui pèse','Déjà essayé','Ce qu’elle veut','Sa phrase','Programme','Pour ton appel'],p=$('prenom').value.trim(),qd=$('quand').value.trim();
     try{if(LIVE){
       const r=await fetch(SB+'/rest/v1/rpc/submit_candidature',{method:'POST',headers:H,body:JSON.stringify({p_prenom:p,p_email:$('email').value.trim(),p_telephone:$('tel').value,p_niveau:'Via Ilam Junior',p_objectif:n.map((t,i)=>v[i+1]?t+' : '+v[i+1]:'').filter(Boolean).join(' | '),p_budget:v[0]||'À voir',p_attire:v[5]||'À voir',p_quand:qd})});
       if(!r.ok)throw 0;
       fetch(SB+'/functions/v1/candidature-alerte',{method:'POST',headers:{'Content-Type':'application/json',apikey:KEY},body:'{}',keepalive:true}).catch(()=>{});track('junior_candidature')}
-      say('C’est noté, '+p+'. Ilam t’appelle'+(qd?' : '+qd:' bientôt')+'.');say('Tu ne paies rien avant de lui avoir parlé.');zone.replaceChildren(link('Écrire à Ilam sur WhatsApp','go',WA));
+      say('Candidature envoyée, '+p+'. Ilam la lit, puis elle t’appelle'+(qd?' ('+qd+')':'')+'.');say('Tu ne paies rien avant de lui avoir parlé.');zone.replaceChildren(link('Écrire à Ilam sur WhatsApp','go',WA));
       if(!LIVE)say('[Test, pour toi Ilam] Fiche : '+d);
     }catch(e){b.disabled=false;er.textContent='L’envoi n’a pas fonctionné. Réessaie, ou écris à Ilam sur WhatsApp.';er.hidden=false;if(!q.querySelector('.alt'))er.after(link('Écrire à Ilam sur WhatsApp','alt',WA))}});
   q.append(b,er,btn('J’ai encore une question','back',()=>{chat();$('msg').focus()}));q.onsubmit=e=>e.preventDefault();zone.replaceChildren(q,mentions());log.scrollTop=1e9;
 }
 function debut(){
-  tour++;T=[];busy=false;log.replaceChildren();say('Salut ! Je suis une IA, pas Ilam. Tes messages passent par un service d’IA pour que je te réponde. Ils ne sont pas gardés, sauf un résumé pour Ilam si tu demandes à être appelée.');
+  tour++;T=[];busy=false;log.replaceChildren();say('Salut ! Je suis une IA, pas Ilam. Tes messages passent par un service d’IA pour que je te réponde. Ils ne sont pas gardés, sauf un résumé pour Ilam si tu postules.');
   zone.replaceChildren(btn('D’accord, on y va','go',()=>{track('junior_debut');log.replaceChildren();say(HELLO);chat();$('msg').focus()}),mentions());
 }
 $('re').onclick=debut;track('junior_visite');debut();
