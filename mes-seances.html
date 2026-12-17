@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#0b0b0b">
 <title>Mes séances · Ilam Junior</title>
@@ -86,12 +87,14 @@ const NOM={absence:'Absence',dispo:'Disponibilité',deplacement:'Séance à dép
 const jour=j=>j?new Intl.DateTimeFormat('fr-FR',{timeZone:'UTC',weekday:'long',day:'numeric',month:'long'}).format(new Date(j+'T12:00:00Z')):'';
 const detail=l=>[jour(l.jour),l.heure,l.note].filter(Boolean).join(' · ');
 let T=[],busy=false,tour=0,prenom='';
+let seances=null;const code=(new URLSearchParams(location.search).get('c')||'').toLowerCase();
+const hh=h=>h.replace(':','h').replace(/h00$/,'h').replace(/^0/,'');
 try{prenom=localStorage.getItem('nrv_prenom')||''}catch(e){}
 const mentions=()=>{const p=el('p','hint','Junior est une IA, elle peut se tromper. N’écris pas pourquoi tu ne viens pas, ni de détail médical. ');p.append(link('Confidentialité','',LIVE?'https://ilamnrv.fr/junior-confidentialite':'/junior-confidentialite.html'));return p};
 async function reply(){
   if(busy)return;busy=true;const moi=tour;$('env').disabled=true;const b=el('div','m w');b.setAttribute('aria-label','Junior écrit');b.append(el('span','dots','...'));log.append(b);log.scrollTop=1e9;
   try{
-    const r=await fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({messages:T})});
+    const r=await fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({messages:T,code:seances?code:undefined})});
     const d=await r.json().catch(()=>({}));if(moi!==tour)return;
     if(r.status===429||T.length>17){b.className='m';b.textContent='Je ne suis plus disponible pour l’instant. Écris directement à Ilam.';zone.replaceChildren(link('Écrire à Ilam sur WhatsApp','go',wa('Coucou Ilam, c’est '+prenom+'. Pour mes séances : ')));return}
     if(!r.ok)throw 0;
@@ -136,7 +139,21 @@ function debut(){
   const b=el('button','go','C’est parti');f.append(l,b);f.onsubmit=e=>{e.preventDefault();prenom=i.value.trim();if(prenom.length<2)return;try{localStorage.setItem('nrv_prenom',prenom)}catch(x){}log.replaceChildren();say(HELLO);chat();$('msg').focus()};
   zone.replaceChildren(f,...garder(),mentions());
 }
-$('re').onclick=debut;debut();
+async function perso(){
+  tour++;T=[];busy=false;log.replaceChildren();zone.replaceChildren();const moi=tour;
+  try{const r=await fetch(SB+'/rest/v1/rpc/presentiel_mes_seances',{method:'POST',headers:{apikey:KEY,Authorization:'Bearer '+KEY,'Content-Type':'application/json'},body:JSON.stringify({p_code:code})});
+    const d=r.ok?await r.json():null;if(moi!==tour)return;if(!d)throw 0;
+    prenom=d.prenom;seances=d.seances;const P=prenom.replace(/ .\.?$/,'');
+    say('Salut '+P+' ! Moi c’est Junior, l’IA d’Ilam.');
+    const n=seances[0];
+    if(n){const b=el('div','note'),t=el('b','','Ta prochaine séance');b.append(t,el('span','',jour(n.jour)+' à '+hh(n.heure)));log.append(b);
+      if(seances.length>1)log.append(btn('Voir toutes mes séances','back',e=>{e.target.remove();say('Voilà ce qu’Ilam a noté :\n'+seances.map(s=>jour(s.jour)+' à '+hh(s.heure)).join('\n')).style.whiteSpace='pre-line'}))}
+    say(n?'Tu dois annuler ou déplacer une séance, ou donner tes dispos ? Écris-moi.':'Je n’ai pas encore tes prochaines séances ici, demande à Ilam. Tu peux quand même me donner tes dispos.');
+    chat();zone.append(...garder());
+  }catch(e){if(moi!==tour)return;seances=null;debut()}
+}
+const ouvrir=()=>code?perso():debut();
+$('re').onclick=ouvrir;ouvrir();
 }
 </script>
 </body>
