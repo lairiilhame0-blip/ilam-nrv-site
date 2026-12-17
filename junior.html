@@ -53,6 +53,9 @@ textarea{flex:1;min-height:48px;max-height:130px;resize:none;padding:12px;border
 .av{width:46px;height:46px;border-radius:12px;background:var(--olive);color:var(--rose);display:grid;place-items:center;font:900 22px/1 Doto,monospace;flex:none}header div.av{flex:none}
 .dots{display:inline-block;font:900 18px/1 Doto,monospace;color:var(--rose);letter-spacing:3px}
 .hint a{color:var(--paper)}
+.cand h2{font:900 26px/1.1 Doto,"Courier New",monospace;margin:4px 0 0}.cand p{margin:0}.cand textarea{width:100%;min-height:68px}
+select{width:100%;min-height:48px;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:#191a15;color:inherit;font:16px Inter,Arial,sans-serif}
+.plein #log{display:none}.plein #zone{flex:1;max-height:none;border:0}
 </style>
 </head>
 <body>
@@ -100,22 +103,36 @@ function chat(){
 function fin(k,d){
   if(k==='URGENCE'){zone.replaceChildren(link('Appeler le 3114','go','tel:3114'));return}
   if(k==='PLUSTARD'){track('junior_pas_maintenant');zone.replaceChildren(link('Découvrir ONE NRV','go','https://onenrv.app'));return}
-  const v=d.split('|').map(x=>x.trim()),q=el('form');
-  q.innerHTML='<label>Ton prénom<input id="prenom" autocomplete="given-name" maxlength="60" required></label><label>Ton mail<input id="email" type="email" autocomplete="email" maxlength="120" required></label><label>Ton numéro (WhatsApp)<input id="tel" type="tel" autocomplete="tel" maxlength="30" pattern="[0-9+ .()\\-]{10,30}" required></label><label>L’après-midi, quand est-ce que ça t’arrange ?<input id="quand" maxlength="120" placeholder="Ex. mardi après 15 h"></label><label class="ok"><input id="accord" type="checkbox" required><span>J’ai 18 ans ou plus. J’accepte qu’Ilam reçoive un résumé de cette discussion et me contacte par téléphone, mail ou WhatsApp au sujet de l’accompagnement.</span></label>';
+  track('junior_invite');zone.replaceChildren(btn('Je postule','go',()=>candidature(d)),btn('J’ai encore une question','back',()=>{chat();$('msg').focus()}),mentions());log.scrollTop=1e9;
+}
+function candidature(d){
+  track('junior_je_postule');
+  const v=d.split('|').map(x=>x.trim()),q=el('form','cand'),pre=x=>x&&!/^à voir/i.test(x)?x:'';
+  q.innerHTML='<h2>Ta candidature</h2><p>J’ai repris ce que tu m’as dit. Relis, corrige, complète.</p>'
+  +'<label>Ce que tu veux changer<textarea id="veux" maxlength="200" rows="2" required></textarea></label><label>Ce qui te pèse aujourd’hui<textarea id="pese" maxlength="200" rows="2" required></textarea></label><label>Ce que tu as déjà essayé, et ce qui t’a fait lâcher<textarea id="essai" maxlength="200" rows="2"></textarea></label>'
+  +'<label>Tu es prête à investir dans un accompagnement si ça te correspond ?<select id="prete" required><option value="">Choisis ta réponse</option><option>Oui, je suis prête</option><option>J’ai besoin d’en parler</option></select></label>'
+  +'<label>Le programme qui t’attire<select id="prog"><option>Je ne sais pas encore</option><option>Signature, 16 semaines</option><option>Élite, 24 semaines</option></select></label>'
+  +'<label>Ton prénom<input id="prenom" autocomplete="given-name" maxlength="60" required></label><label>Ton mail<input id="email" type="email" autocomplete="email" maxlength="120" required></label><label>Ton numéro (WhatsApp)<input id="tel" type="tel" autocomplete="tel" maxlength="30" pattern="[0-9+ .()\\-]{10,30}" required></label><label>L’après-midi, quand est-ce que ça t’arrange ?<input id="quand" maxlength="120" placeholder="Ex. mardi après 15 h"></label>'
+  +'<label class="ok"><input id="accord" type="checkbox" required><span>J’ai 18 ans ou plus. J’accepte qu’Ilam reçoive ma candidature et un résumé de cette discussion, et qu’elle me contacte par téléphone, mail ou WhatsApp au sujet de l’accompagnement.</span></label>';
   const er=el('p','err');er.hidden=true;er.setAttribute('role','alert');
-  const b=btn('Je postule','go',async()=>{if(!q.reportValidity())return;b.disabled=true;er.hidden=true;
-    const n=['Ce qui lui pèse','Déjà essayé','Ce qu’elle veut','Sa phrase','Programme','Pour ton appel'],p=$('prenom').value.trim(),qd=$('quand').value.trim();
+  const b=btn('Envoyer ma candidature','go',async()=>{if(!q.reportValidity())return;b.disabled=true;b.textContent='Envoi…';er.hidden=true;
+    const p=$('prenom').value.trim(),qd=$('quand').value.trim();
+    const o=[['Veut changer',$('veux').value],['Lui pèse',$('pese').value],['Déjà essayé',$('essai').value],['Sa phrase',(v[4]||'').slice(0,140)],['Conseil de Junior pour ton appel',(v[6]||'').slice(0,160)]].filter(x=>x[1].trim()).map(x=>x[0]+' : '+x[1].trim().replace(/\s+/g,' ')).join(' | ');
     try{if(LIVE){
-      const r=await fetch(SB+'/rest/v1/rpc/submit_candidature',{method:'POST',headers:H,body:JSON.stringify({p_prenom:p,p_email:$('email').value.trim(),p_telephone:$('tel').value,p_niveau:'Via Ilam Junior',p_objectif:n.map((t,i)=>v[i+1]?t+' : '+v[i+1]:'').filter(Boolean).join(' | '),p_budget:v[0]||'À voir',p_attire:v[5]||'À voir',p_quand:qd})});
+      const r=await fetch(SB+'/rest/v1/rpc/submit_candidature',{method:'POST',headers:H,body:JSON.stringify({p_prenom:p,p_email:$('email').value.trim(),p_telephone:$('tel').value,p_niveau:'Via Ilam Junior',p_objectif:o,p_budget:$('prete').value,p_attire:$('prog').value,p_quand:qd})});
       if(!r.ok)throw 0;
       fetch(SB+'/functions/v1/candidature-alerte',{method:'POST',headers:{'Content-Type':'application/json',apikey:KEY},body:'{}',keepalive:true}).catch(()=>{});track('junior_candidature')}
-      say('Candidature envoyée, '+p+'. Ilam la lit, puis elle t’appelle'+(qd?' ('+qd+')':'')+'.');say('Tu ne paies rien avant de lui avoir parlé.');zone.replaceChildren(link('Écrire à Ilam sur WhatsApp','go',WA));
-      if(!LIVE)say('[Test, pour toi Ilam] Fiche : '+d);
-    }catch(e){b.disabled=false;er.textContent='L’envoi n’a pas fonctionné. Réessaie, ou écris à Ilam sur WhatsApp.';er.hidden=false;if(!q.querySelector('.alt'))er.after(link('Écrire à Ilam sur WhatsApp','alt',WA))}});
-  q.append(b,er,btn('J’ai encore une question','back',()=>{chat();$('msg').focus()}));q.onsubmit=e=>e.preventDefault();zone.replaceChildren(q,mentions());log.scrollTop=1e9;
+      document.body.classList.remove('plein');say('Candidature envoyée, '+p+'. Ilam la lit, puis elle t’appelle'+(qd?' ('+qd+')':'')+'.');say('Tu ne paies rien avant de lui avoir parlé.');zone.replaceChildren(link('Écrire à Ilam sur WhatsApp','go',WA));
+      if(!LIVE)say('[Test, pour toi Ilam] Tu recevrais : '+o);
+    }catch(e){b.disabled=false;b.textContent='Envoyer ma candidature';er.textContent='L’envoi n’a pas fonctionné. Réessaie, ou écris à Ilam sur WhatsApp.';er.hidden=false;if(!q.querySelector('.alt'))er.after(link('Écrire à Ilam sur WhatsApp','alt',WA))}});
+  q.append(b,er,btn('Revenir à la discussion','back',()=>{document.body.classList.remove('plein');fin('CONTACT',d)}));q.onsubmit=e=>e.preventDefault();
+  document.body.classList.add('plein');zone.replaceChildren(q,mentions());zone.scrollTop=0;
+  $('veux').value=pre(v[3]);$('pese').value=pre(v[1]);$('essai').value=pre(v[2]);
+  $('prete').value=/^pr[êe]te/i.test(v[0]||'')?'Oui, je suis prête':/h[ée]site/i.test(v[0]||'')?'J’ai besoin d’en parler':'';
+  if(/signature/i.test(v[5]||''))$('prog').selectedIndex=1;else if(/[ée]lite/i.test(v[5]||''))$('prog').selectedIndex=2;
 }
 function debut(){
-  tour++;T=[];busy=false;log.replaceChildren();say('Salut ! Je suis une IA, pas Ilam. Tes messages passent par un service d’IA pour que je te réponde. Ils ne sont pas gardés, sauf un résumé pour Ilam si tu postules.');
+  document.body.classList.remove('plein');tour++;T=[];busy=false;log.replaceChildren();say('Salut ! Je suis une IA, pas Ilam. Tes messages passent par un service d’IA pour que je te réponde. Ils ne sont pas gardés, sauf un résumé pour Ilam si tu postules.');
   zone.replaceChildren(btn('D’accord, on y va','go',()=>{track('junior_debut');log.replaceChildren();say(HELLO);chat();$('msg').focus()}),mentions());
 }
 $('re').onclick=debut;track('junior_visite');debut();
