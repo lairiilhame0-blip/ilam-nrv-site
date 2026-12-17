@@ -75,7 +75,8 @@ const track=e=>{if(LIVE)fetch(SB+'/rest/v1/rpc/track_event',{method:'POST',keepa
 const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
 const btn=(x,c,f)=>{const b=el('button',c,x);b.type='button';b.onclick=f;return b};
 const link=(x,c,h)=>{const a=el('a',c,x);a.href=h;if(!h.startsWith('tel:')){a.target='_blank';a.rel='noopener'}return a};
-const say=(x,c='')=>{const e=el('div','m '+c,x);log.append(e);log.scrollTop=1e9;return e};
+const liens=(e,x)=>{e.textContent='';x.split(/((?:https?:\/\/)?(?:www\.)?(?:ilamnrv\.fr|onenrv\.app)(?![\w.-]*[\w]))/i).forEach((p,i)=>{if(i%2){const a=link(p.replace(/^https?:\/\//i,''),'','https://'+p.replace(/^(https?:\/\/)?(www\.)?/i,'').toLowerCase());a.style.color='inherit';a.style.fontWeight='600';e.append(a)}else if(p)e.append(p)})};
+const say=(x,c='')=>{const e=el('div','m '+c);c==='me'?e.textContent=x:liens(e,x);log.append(e);log.scrollTop=1e9;return e};
 const HELLO='Salut ! Moi c’est Ilam Junior, l’IA d’Ilam. Qu’est-ce que tu veux changer, là, maintenant ?';
 const DANGER=/suicid|me tuer|en finir avec la vie|envie de mourir|plus envie de vivre|me faire du mal/i;
 let T=[],busy=false,tour=0;
@@ -87,7 +88,7 @@ async function reply(){
     const d=await r.json().catch(()=>({}));if(moi!==tour)return;
     if(r.status===429){b.className='m';b.textContent='Je ne suis plus disponible pour aujourd’hui. Tu peux laisser ta demande à Ilam directement.';zone.replaceChildren(link('Écrire ma demande','go',POSTULE));return}
     if(!r.ok)throw 0;
-    b.className='m';b.removeAttribute('aria-label');b.textContent=d.texte;T.push({role:'assistant',content:d.texte});log.scrollTop=1e9;
+    b.className='m';b.removeAttribute('aria-label');liens(b,d.texte);T.push({role:'assistant',content:d.texte});log.scrollTop=1e9;
     if(d.fin)fin(d.fin,d.fiche||'');else if(T.length>26)fin('CONTACT','');
   }catch(e){if(moi!==tour)return;b.className='m w';b.textContent='Junior n’a pas pu répondre.';log.append(btn('Réessayer','back',ev=>{ev.target.remove();b.remove();reply()}));log.scrollTop=1e9}
   finally{if(moi===tour){busy=false;if($('env'))$('env').disabled=false}}
