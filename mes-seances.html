@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0b0b0b">
+<title>Mes séances · Ilam Junior</title>
+<meta name="description" content="Note tes dispos et tes absences en une minute. Ilam te confirme.">
+<link rel="manifest" href="mes-seances.webmanifest">
+<link rel="apple-touch-icon" href="mes-seances-icone.png">
+<link rel="icon" href="mes-seances-icone.png">
+<meta name="apple-mobile-web-app-title" content="Mes séances">
+<meta property="og:title" content="Mes séances avec Ilam">
+<meta property="og:description" content="Note tes dispos et tes absences en une minute. Ilam te confirme.">
+<link href="https://fonts.googleapis.com/css2?family=Doto:wght@900&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0b0b0b;--olive:#2b2e1f;--olive2:#4a4f33;--paper:#f4f1e8;--muted:#b6b7a6;--rose:#b98fb5;--line:rgba(244,241,232,.22)}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--paper);font:16px/1.5 Inter,Arial,sans-serif}
+button,input{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--rose);outline-offset:3px}
+#app{height:100%;max-width:600px;margin:auto;display:flex;flex-direction:column}
+header{display:flex;gap:12px;align-items:center;padding:calc(14px + env(safe-area-inset-top,0px)) 16px 12px}
+header div{flex:1}
+h1{font:900 27px/1.1 Doto,"Courier New",monospace;margin:0;color:var(--paper)}
+header p{margin:2px 0 0;color:var(--muted);font-size:14px}
+header a{color:var(--paper);font-size:14px;text-underline-offset:3px;padding:12px 0}
+#bar{height:4px;background:var(--olive);flex:none}#bar i{display:block;height:100%;width:0;background:var(--rose);transition:width .3s}
+#test{background:var(--rose);color:#0b0b0b;font-size:14px;font-weight:600;padding:8px 16px;text-align:center}
+#log{flex:1;overflow-y:auto;padding:18px 16px;display:flex;flex-direction:column;gap:8px}
+.m{max-width:86%;padding:10px 14px;border-radius:16px;background:var(--olive);align-self:flex-start;border-bottom-left-radius:4px;overflow-wrap:anywhere}
+.m.me{background:var(--rose);color:#0b0b0b;align-self:flex-end;border-radius:16px 16px 4px 16px}
+#zone{border-top:1px solid var(--line);padding:12px 16px calc(12px + env(safe-area-inset-bottom,0px));max-height:72%;overflow-y:auto}
+.opts{display:flex;flex-wrap:wrap;gap:8px}
+.opts button{flex:1 1 100%;min-height:48px;padding:10px 14px;border:1px solid var(--rose);border-radius:10px;background:none;text-align:left;cursor:pointer}
+.opts button:hover{background:var(--olive)}
+.notes button{flex:1 1 17%;text-align:center;padding:8px 0}
+form{display:grid;gap:10px}
+.say{display:flex;gap:8px;margin-top:8px}.say:first-child{margin-top:0}
+input:not([type=checkbox]){width:100%;min-height:48px;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:#191a15;font-size:16px}
+label{font-size:14px;color:var(--muted);display:grid;gap:4px}
+.ok{display:flex;gap:10px;color:var(--paper);line-height:1.4}.ok input{width:24px;height:24px;flex:none;accent-color:var(--rose)}
+.go{min-height:48px;border:0;border-radius:10px;background:var(--rose);color:#0b0b0b;font-weight:600;padding:12px 18px;cursor:pointer;text-align:center;text-decoration:none;display:block;width:100%}
+.say .go{width:auto;flex:none}.go:disabled{opacity:.5}
+.alt{display:block;text-align:center;color:var(--paper);padding:12px;text-underline-offset:3px}
+.back{background:none;border:0;color:var(--muted);font-size:14px;min-height:44px;text-decoration:underline;cursor:pointer;padding:0}
+.hint,.err{font-size:14px;color:var(--muted);margin:8px 0 0}.err{color:#f2b8b5}
+.hp{position:absolute;left:-9999px}
+[hidden]{display:none!important}
+@media(prefers-reduced-motion:no-preference){.m{animation:in .2s ease-out}@keyframes in{from{opacity:0;transform:translateY(4px)}}}
+
+.m.w{color:var(--muted)}#zone form.chat{display:flex;gap:8px;align-items:flex-end}
+textarea{flex:1;min-height:48px;max-height:130px;resize:none;padding:12px;border-radius:10px;border:1px solid var(--line);background:#191a15;color:inherit;font:16px/1.4 Inter,Arial,sans-serif}
+.chat .go{width:auto;flex:none}
+.av{width:46px;height:46px;border-radius:12px;background:var(--olive);color:var(--rose);display:grid;place-items:center;font:900 22px/1 Doto,monospace;flex:none}header div.av{flex:none}
+.dots{display:inline-block;font:900 18px/1 Doto,monospace;color:var(--rose);letter-spacing:3px}
+.hint a{color:var(--paper)}
+.cand h2{font:900 26px/1.1 Doto,"Courier New",monospace;margin:4px 0 0}.cand p{margin:0}.cand textarea{width:100%;min-height:68px}
+select{width:100%;min-height:48px;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:#191a15;color:inherit;font:16px Inter,Arial,sans-serif}
+.plein #log{display:none}.plein #zone{flex:1;max-height:none;border:0}
+.note{border:1px solid var(--rose);border-radius:12px;padding:12px 14px;margin:0 0 10px}.note b{display:block}.note span{color:var(--muted)}
+</style>
+</head>
+<body>
+<div id="app">
+  <header><div class="av" aria-hidden="true">IJ</div><div><h1>Mes séances</h1><p>Ilam Junior, l’IA d’ilam.nrv</p></div><button type="button" class="back" id="re">Recommencer</button></header>
+  <div id="test" hidden>Version de test : rien n’est envoyé.</div>
+  <main id="log" aria-live="polite"></main>
+  <div id="zone"></div>
+</div>
+<script>
+{
+const LIVE=/^(www\.)?ilamnrv\.fr$/.test(location.hostname),API=LIVE?'https://ilam-junior-bio.vercel.app/api/seances':'/api/seances';
+const SB='https://cgpqkeuxdhkydkheqmja.supabase.co',KEY='sb_publishable_RktySkz4hVgMCdM8EKS4Aw_o5-29vI3';
+const $=id=>document.getElementById(id),log=$('log'),zone=$('zone');$('test').hidden=LIVE;
+const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+const btn=(x,c,f)=>{const b=el('button',c,x);b.type='button';b.onclick=f;return b};
+const link=(x,c,h)=>{const a=el('a',c,x);a.href=h;if(!h.startsWith('tel:')){a.target='_blank';a.rel='noopener'}return a};
+const wa=t=>'https://wa.me/33601022268?text='+encodeURIComponent(t);
+const say=(x,c='')=>{const e=el('div','m '+c,x);log.append(e);log.scrollTop=1e9;return e};
+const HELLO='Salut ! Dis-moi tes dispos, ou la séance que tu dois annuler ou déplacer.';
+const DANGER=/suicid|me tuer|en finir avec la vie|envie de mourir|plus envie de vivre|me faire du mal/i;
+const NOM={absence:'Absence',dispo:'Disponibilité',deplacement:'Séance à déplacer',question:'Question pour Ilam'};
+const jour=j=>j?new Intl.DateTimeFormat('fr-FR',{timeZone:'UTC',weekday:'long',day:'numeric',month:'long'}).format(new Date(j+'T12:00:00Z')):'';
+const detail=l=>[jour(l.jour),l.heure,l.note].filter(Boolean).join(' · ');
+let T=[],busy=false,tour=0,prenom='';
+try{prenom=localStorage.getItem('nrv_prenom')||''}catch(e){}
+const mentions=()=>{const p=el('p','hint','Junior est une IA, elle peut se tromper. N’écris pas pourquoi tu ne viens pas, ni de détail médical. ');p.append(link('Confidentialité','',LIVE?'https://ilamnrv.fr/junior-confidentialite':'/junior-confidentialite.html'));return p};
+async function reply(){
+  if(busy)return;busy=true;const moi=tour;$('env').disabled=true;const b=el('div','m w');b.setAttribute('aria-label','Junior écrit');b.append(el('span','dots','...'));log.append(b);log.scrollTop=1e9;
+  try{
+    const r=await fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({messages:T})});
+    const d=await r.json().catch(()=>({}));if(moi!==tour)return;
+    if(r.status===429||T.length>17){b.className='m';b.textContent='Je ne suis plus disponible pour l’instant. Écris directement à Ilam.';zone.replaceChildren(link('Écrire à Ilam sur WhatsApp','go',wa('Coucou Ilam, c’est '+prenom+'. Pour mes séances : ')));return}
+    if(!r.ok)throw 0;
+    b.className='m';b.removeAttribute('aria-label');b.textContent=d.texte;
+    const L=d.lignes||[];T.push({role:'assistant',content:(d.texte+(L.length?' '+L.map(l=>NOM[l.type]+' : '+detail(l)).join(' ; '):'')).slice(0,1500)});log.scrollTop=1e9;
+    if(L.length)verifier(L);
+  }catch(e){if(moi!==tour)return;b.className='m w';b.textContent='Junior n’a pas pu répondre.';log.append(btn('Réessayer','back',ev=>{ev.target.remove();b.remove();reply()}));log.scrollTop=1e9}
+  finally{if(moi===tour){busy=false;if($('env'))$('env').disabled=false}}
+}
+function send(){const t=$('msg'),v=t.value.trim();if(!v||busy)return;t.value='';say(v,'me');
+  if(DANGER.test(v)){say('Ce que tu écris est important, et je ne suis qu’une IA. Parle à quelqu’un maintenant : le 3114 répond jour et nuit, c’est gratuit. En cas de danger, appelle le 15 ou le 112.');zone.replaceChildren(link('Appeler le 3114','go','tel:3114'));return}
+  if(T.length%2)T[T.length-1].content=(T[T.length-1].content+' '+v).slice(0,900);else T.push({role:'user',content:v});reply()}
+function chat(){
+  const f=el('form','chat'),t=el('textarea');t.id='msg';t.rows=1;t.maxLength=700;t.placeholder='Ex. je ne viens pas jeudi';t.setAttribute('aria-label','Écris à Junior');
+  t.onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();send()}};
+  const b=btn('Envoyer','go',send);b.id='env';f.append(t,b);f.onsubmit=e=>e.preventDefault();zone.replaceChildren(f,mentions());
+}
+function verifier(L){
+  const c=L.map(l=>{const n=el('div','note');n.append(el('b','',NOM[l.type]),el('span','',detail(l)));return n});
+  const er=el('p','err');er.hidden=true;er.setAttribute('role','alert');
+  const b=btn('C’est bon, envoie à Ilam','go',async()=>{b.disabled=true;b.textContent='Envoi…';er.hidden=true;
+    try{if(LIVE){const r=await fetch(SB+'/rest/v1/rpc/presentiel_noter',{method:'POST',headers:{apikey:KEY,Authorization:'Bearer '+KEY,'Content-Type':'application/json'},body:JSON.stringify({p_prenom:prenom,p_lignes:L})});if(!r.ok)throw 0}
+      say('C’est noté, '+prenom.replace(/\.$/,'')+'. Rien n’est confirmé pour l’instant : c’est Ilam qui te répond.');
+      const vite=L.some(l=>l.jour&&Date.parse(l.jour)-Date.now()<864e5*1.5);
+      if(vite)say('C’est pour très bientôt : préviens aussi Ilam sur WhatsApp, elle le verra plus vite.');
+      const w=link('Prévenir aussi Ilam sur WhatsApp',vite?'go':'alt',wa('Coucou Ilam, c’est '+prenom.replace(/\.$/,'')+'. '+L.map(l=>NOM[l.type]+' : '+detail(l)).join('. ')+'.'));
+      zone.replaceChildren(w,btn('Noter autre chose','back',()=>{T=[];chat();say('Je t’écoute.');$('msg').focus()}),...garder());
+    }catch(e){b.disabled=false;b.textContent='C’est bon, envoie à Ilam';er.textContent='L’envoi n’a pas fonctionné. Réessaie, ou écris à Ilam sur WhatsApp.';er.hidden=false}});
+  zone.replaceChildren(...c,b,er,btn('Corriger','back',()=>{chat();say('Dis-moi ce que je change.');$('msg').focus()}));log.scrollTop=1e9;
+}
+let inst=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();inst=e});
+const garder=()=>{
+  if(matchMedia('(display-mode: standalone)').matches||navigator.standalone)return[];
+  return[btn('Garder cette page sur mon téléphone','back',async ev=>{
+    if(inst){const i=inst;inst=null;i.prompt();return}
+    const ios=/iPhone|iPad|iPod/.test(navigator.userAgent);
+    say(ios?'Sur iPhone : touche le bouton Partager (le carré avec une flèche vers le haut), puis « Sur l’écran d’accueil », puis « Ajouter ». Si tu ne le vois pas, ouvre d’abord la page dans Safari.':'Touche les 3 petits points du navigateur (sur Samsung Internet, les 3 traits en bas), puis « Ajouter à l’écran d’accueil ».');
+    ev.target.remove()})]};
+function debut(){
+  tour++;T=[];busy=false;log.replaceChildren();say('Salut ! Je suis Junior, une IA. Je note tes dispos et tes absences, et Ilam te confirme.');
+  const f=el('form'),l=el('label','','Ton prénom et l’initiale de ton nom'),i=el('input');i.id='prenom';i.autocomplete='off';i.maxLength=40;i.minLength=2;i.required=true;i.placeholder='Ex. Sarah B.';i.value=prenom;l.append(i);
+  const b=el('button','go','C’est parti');f.append(l,b);f.onsubmit=e=>{e.preventDefault();prenom=i.value.trim();if(prenom.length<2)return;try{localStorage.setItem('nrv_prenom',prenom)}catch(x){}log.replaceChildren();say(HELLO);chat();$('msg').focus()};
+  zone.replaceChildren(f,...garder(),mentions());
+}
+$('re').onclick=debut;debut();
+}
+</script>
+</body>
+</html>
