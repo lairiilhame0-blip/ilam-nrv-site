@@ -62,6 +62,7 @@ textarea{flex:1;min-height:48px;max-height:130px;resize:none;padding:12px;border
 select{width:100%;min-height:48px;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:#191a15;color:inherit;font:16px Inter,Arial,sans-serif}
 .plein #log{display:none}.plein #zone{flex:1;max-height:none;border:0}
 .note{border:1px solid var(--rose);border-radius:12px;padding:12px 14px;margin:0 0 10px}.note b{display:block}.note span{color:var(--muted)}
+#zone>.back{display:block;text-align:left}#zone>form+.note{margin-top:14px}
 </style>
 </head>
 <body>
@@ -71,6 +72,7 @@ select{width:100%;min-height:48px;padding:10px 12px;border-radius:10px;border:1p
   <main id="log" aria-live="polite"></main>
   <div id="zone"></div>
 </div>
+<script src="facture.js"></script>
 <script>
 {
 const LIVE=/^(www\.)?ilamnrv\.fr$/.test(location.hostname),API=LIVE?'https://ilam-junior-bio.vercel.app/api/seances':'/api/seances';
@@ -140,13 +142,24 @@ function debut(){
   const b=el('button','go','C’est parti');f.append(l,b);f.onsubmit=e=>{e.preventDefault();prenom=i.value.trim();if(prenom.length<2)return;try{localStorage.setItem('nrv_prenom',prenom)}catch(x){}log.replaceChildren();say(HELLO);chat();$('msg').focus()};
   zone.replaceChildren(f,...garder(),mentions());
 }
+const plusB=()=>[btn('Écrire directement à Ilam','back',direct),btn('Mes paiements et factures','back',comptes)];
+async function comptes(){
+  zone.replaceChildren(el('p','hint','Je charge…'));let d={reglements:[],factures:[]};try{const r=await rpc('presentiel_mes_comptes',{p_code:code});if(!r.ok)throw 0;d=await r.json()||d}catch(e){chat();zone.append(...plusB());return say('Ça n’a pas chargé. Réessaie.')}
+  const MO={especes:'en espèces',virement:'par virement',autre:'autre moyen'},ST={declare:'en attente d’Ilam',confirme:'confirmé',refuse:'pas reçu, vois avec Ilam'},eu=n=>n==null?'':Number(n).toLocaleString('fr-FR',{maximumFractionDigits:2})+' €',j=new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/Paris'}).format(new Date());
+  const L=d.reglements.map(r=>{const n=el('div','note');n.append(el('b','',(eu(r.montant)||'Paiement')+', '+ST[r.statut]),el('span','',jour(r.jour)+', '+MO[r.mode]));return n});
+  const F=d.factures.map(f=>btn((f.genre==='avoir'?'Avoir ':'Facture ')+f.numero+' : PDF','back',async()=>{try{await donnerPDF(await facturePDF(f))}catch(e){say('Le PDF n’a pas pu être créé. Réessaie.')}}));
+  const q=el('form');q.innerHTML='<label>J’ai payé le<input id="pj" type="date" required></label><label>Comment<select id="pm"><option value="especes">En espèces</option><option value="virement">Par virement</option><option value="autre">Autre</option></select></label><label>Montant en €<input id="pe" inputmode="decimal" required pattern="[0-9]+([.,][0-9]{1,2})?" placeholder="Ex. 180"></label>';
+  const b=el('button','go','Prévenir Ilam que j’ai payé'),er=el('p','err');er.hidden=true;er.setAttribute('role','alert');q.append(b,er);
+  q.onsubmit=async e=>{e.preventDefault();b.disabled=true;er.hidden=true;try{const r=await rpc('presentiel_declarer',{p_code:code,p_jour:$('pj').value,p_mode:$('pm').value,p_montant:+$('pe').value.replace(',','.'),p_seances:null});if(!r.ok)throw 0;say('C’est noté. Ilam vérifie et confirme.');chat();zone.append(...plusB())}catch(_){er.textContent='Ça n’est pas parti. Vérifie la date et le montant, puis réessaie.';er.hidden=false;b.disabled=false}};
+  zone.replaceChildren(q,...L,...F,btn('Retour','back',()=>{chat();zone.append(...plusB())}));$('pj').max=j;$('pj').value=j;zone.scrollTop=0;
+}
 const rpc=(f,b)=>fetch(SB+'/rest/v1/rpc/'+f,{method:'POST',headers:{apikey:KEY,Authorization:'Bearer '+KEY,'Content-Type':'application/json'},body:JSON.stringify(b)});
 async function fil(){try{const r=await rpc('presentiel_mes_messages',{p_code:code}),L=r.ok?await r.json():[];L.slice(-5).forEach(x=>{if(x.de==='eleve')return say(x.texte,'me');const b=el('div','note'),t=el('span','',x.texte);t.style.whiteSpace='pre-line';t.style.color='var(--paper)';b.append(el('b','','Message d’Ilam'),t);log.append(b)})}catch(e){}}
 function direct(){
   const f=el('form'),l=el('label','','Ton message à Ilam'),t=el('textarea');t.id='msg';t.maxLength=800;t.required=true;t.style.minHeight='96px';l.append(t);
   const b=el('button','go','Envoyer à Ilam'),er=el('p','err');er.hidden=true;er.setAttribute('role','alert');f.append(l,b,er);
-  f.onsubmit=async e=>{e.preventDefault();const x=t.value.trim();if(!x)return;b.disabled=true;er.hidden=true;try{const r=await rpc('presentiel_repondre',{p_code:code,p_texte:x});if(!r.ok)throw 0;say(x,'me');say('C’est envoyé à Ilam. Si c’est pressé, écris-lui aussi sur WhatsApp.');chat();zone.append(btn('Écrire directement à Ilam','back',direct))}catch(_){er.textContent='Ça n’est pas parti. Réessaie, ou écris-lui sur WhatsApp.';er.hidden=false;b.disabled=false}};
-  zone.replaceChildren(f,btn('Revenir à Junior','back',()=>{chat();zone.append(btn('Écrire directement à Ilam','back',direct))}),mentions());t.focus();
+  f.onsubmit=async e=>{e.preventDefault();const x=t.value.trim();if(!x)return;b.disabled=true;er.hidden=true;try{const r=await rpc('presentiel_repondre',{p_code:code,p_texte:x});if(!r.ok)throw 0;say(x,'me');say('C’est envoyé à Ilam. Si c’est pressé, écris-lui aussi sur WhatsApp.');chat();zone.append(...plusB())}catch(_){er.textContent='Ça n’est pas parti. Réessaie, ou écris-lui sur WhatsApp.';er.hidden=false;b.disabled=false}};
+  zone.replaceChildren(f,btn('Revenir à Junior','back',()=>{chat();zone.append(...plusB())}),mentions());t.focus();
 }
 async function perso(){
   tour++;T=[];busy=false;log.replaceChildren();zone.replaceChildren();const moi=tour;
@@ -159,7 +172,7 @@ async function perso(){
       if(seances.length>1)log.append(btn('Voir toutes mes séances','back',e=>{e.target.remove();say('Voilà ce qu’Ilam a noté :\n'+seances.map(s=>jour(s.jour)+' à '+hh(s.heure)).join('\n')).style.whiteSpace='pre-line'}))}
     await fil();if(moi!==tour)return;
     say(n?'Tu dois annuler ou déplacer une séance, ou donner tes dispos ? Écris-moi.':'Je n’ai pas encore tes prochaines séances ici, demande à Ilam. Tu peux quand même me donner tes dispos.');
-    chat();zone.append(btn('Écrire directement à Ilam','back',direct),...garder());
+    chat();zone.append(...plusB(),...garder());
     history.replaceState(null,'','?c='+code);try{localStorage.setItem('nrv_code',code)}catch(e){}
   }catch(e){if(moi!==tour)return;seances=null;numero()}
 }
