@@ -66,7 +66,7 @@ select{width:100%;min-height:48px;padding:10px 12px;border-radius:10px;border:1p
 </head>
 <body>
 <div id="app">
-  <header><div class="av" aria-hidden="true">IJ</div><div><h1>Mes séances</h1><p>Ilam Junior, l’IA d’ilam.nrv</p></div><button type="button" class="back" id="re">Recommencer</button></header>
+  <header><div class="av" aria-hidden="true">IJ</div><div><h1>Mes séances</h1><p>Ilam Junior, l’IA d’ilam.nrv</p></div><button type="button" class="back" id="re">Accueil</button></header>
   <div id="test" hidden>Version de test : rien n’est envoyé.</div>
   <main id="log" aria-live="polite"></main>
   <div id="zone"></div>
@@ -87,7 +87,8 @@ const NOM={absence:'Absence',dispo:'Disponibilité',deplacement:'Séance à dép
 const jour=j=>j?new Intl.DateTimeFormat('fr-FR',{timeZone:'UTC',weekday:'long',day:'numeric',month:'long'}).format(new Date(j+'T12:00:00Z')):'';
 const detail=l=>[jour(l.jour),l.heure,l.note].filter(Boolean).join(' · ');
 let T=[],busy=false,tour=0,prenom='';
-let seances=null;const code=(new URLSearchParams(location.search).get('c')||'').toLowerCase();
+let seances=null,code=(new URLSearchParams(location.search).get('c')||'').toLowerCase();
+try{code=code||localStorage.getItem('nrv_code')||''}catch(e){}
 const hh=h=>h.replace(':','h').replace(/h00$/,'h').replace(/^0/,'');
 try{prenom=localStorage.getItem('nrv_prenom')||''}catch(e){}
 const mentions=()=>{const p=el('p','hint','Junior est une IA, elle peut se tromper. N’écris pas pourquoi tu ne viens pas, ni de détail médical. ');p.append(link('Confidentialité','',LIVE?'https://ilamnrv.fr/junior-confidentialite':'/junior-confidentialite.html'));return p};
@@ -150,9 +151,23 @@ async function perso(){
       if(seances.length>1)log.append(btn('Voir toutes mes séances','back',e=>{e.target.remove();say('Voilà ce qu’Ilam a noté :\n'+seances.map(s=>jour(s.jour)+' à '+hh(s.heure)).join('\n')).style.whiteSpace='pre-line'}))}
     say(n?'Tu dois annuler ou déplacer une séance, ou donner tes dispos ? Écris-moi.':'Je n’ai pas encore tes prochaines séances ici, demande à Ilam. Tu peux quand même me donner tes dispos.');
     chat();zone.append(...garder());
-  }catch(e){if(moi!==tour)return;seances=null;debut()}
+    history.replaceState(null,'','?c='+code);try{localStorage.setItem('nrv_code',code)}catch(e){}
+  }catch(e){if(moi!==tour)return;seances=null;numero()}
 }
-const ouvrir=()=>code?perso():debut();
+function numero(){
+  tour++;T=[];busy=false;log.replaceChildren();const moi=tour;say('Salut ! Je suis Junior, l’IA d’Ilam. Je te montre tes prochaines séances, et je note tes dispos et tes absences.');
+  const f=el('form'),l=el('label','','Ton numéro de téléphone'),i=el('input');i.id='tel';i.type='tel';i.autocomplete='tel';i.inputMode='tel';i.maxLength=20;i.required=true;i.placeholder='06 12 34 56 78';l.append(i);
+  const b=el('button','go','Voir mes séances'),er=el('p','err');er.hidden=true;er.setAttribute('role','alert');f.append(l,b,er);
+  f.onsubmit=async e=>{e.preventDefault();b.disabled=true;er.hidden=true;
+    try{const r=await fetch(SB+'/rest/v1/rpc/presentiel_connexion',{method:'POST',headers:{apikey:KEY,Authorization:'Bearer '+KEY,'Content-Type':'application/json'},body:JSON.stringify({p_tel:i.value})});if(!r.ok)throw 0;
+      const c=await r.json();if(moi!==tour)return;
+      if(c&&c.length===16){code=c;return perso()}
+      er.textContent=c==='pause'?'Trop d’essais aujourd’hui. Écris à Ilam.':'Je ne trouve pas ce numéro. Vérifie-le, ou demande à Ilam de l’ajouter.';
+    }catch(x){er.textContent='Ça n’a pas fonctionné. Réessaie.'}
+    er.hidden=false;b.disabled=false};
+  zone.replaceChildren(f,btn('Continuer sans voir mon planning','back',debut),mentions());
+}
+const ouvrir=()=>code?perso():numero();
 $('re').onclick=ouvrir;ouvrir();
 }
 </script>
