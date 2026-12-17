@@ -64,7 +64,7 @@ select{width:100%;min-height:48px;padding:10px 12px;border-radius:10px;border:1p
 .note{border:1px solid var(--rose);border-radius:12px;padding:12px 14px;margin:0 0 10px}.note b{display:block}.note span{color:var(--muted)}
 #zone>.back{display:block;text-align:left}#zone>form+.note{margin-top:14px}
 .art{font-size:15px}.art h2{font:900 26px/1.1 Doto,"Courier New",monospace;margin:4px 0 8px}.art h3{font-size:16px;margin:16px 0 2px}.art p{margin:0 0 6px;overflow-wrap:anywhere}
-#sg{display:block;width:100%;aspect-ratio:30/11;background:#fff;border-radius:10px;touch-action:none;cursor:crosshair}.go+.note{margin-top:12px}.note .hint{margin-bottom:10px}.duo{display:flex;gap:18px;flex-wrap:wrap}
+#sg{display:block;width:100%;aspect-ratio:30/11;background:#fff;border-radius:10px;touch-action:none;cursor:crosshair}.go+.note{margin-top:12px}.note .hint{margin-bottom:10px}.due{color:#f2b8b5;font-weight:600;margin:6px 0 0}.pt{min-height:44px;margin-top:10px;padding:8px 14px;border:1px solid var(--rose);border-radius:10px;background:none;cursor:pointer}.note .go{margin-top:10px}.duo{display:flex;gap:18px;flex-wrap:wrap}
 </style>
 </head>
 <body>
@@ -91,7 +91,7 @@ const NOM={absence:'Absence',dispo:'Disponibilité',deplacement:'Séance à dép
 const jour=j=>j?new Intl.DateTimeFormat('fr-FR',{timeZone:'UTC',weekday:'long',day:'numeric',month:'long'}).format(new Date(j+'T12:00:00Z')):'';
 const detail=l=>[jour(l.jour),l.heure,l.note].filter(Boolean).join(' · ');
 let T=[],busy=false,tour=0,prenom='';
-const heures=(j,h,q)=>{const m=/^(\d\d?)[:h](\d\d)?/.exec(h||'');if(!j||!m)return null;const n=new Date(q||Date.now()).toLocaleString('sv-SE',{timeZone:'Europe/Paris'}).replace(' ','T')+'Z';return(Date.parse(j+'T'+m[1].padStart(2,'0')+':'+(m[2]||'00')+':00Z')-Date.parse(n))/36e5},REGLE='Pour annuler, préviens Ilam au moins 12 h avant. Sinon, la séance est due.';
+const heures=(j,h,q)=>{const m=/^(\d\d?)[:h](\d\d)?/.exec(h||'');if(!j||!m)return null;const n=new Date(q||Date.now()).toLocaleString('sv-SE',{timeZone:'Europe/Paris'}).replace(' ','T')+'Z';return(Date.parse(j+'T'+m[1].padStart(2,'0')+':'+(m[2]||'00')+':00Z')-Date.parse(n))/36e5},REGLE='Tu peux noter une absence jusqu’à 12 h avant ta séance. Après, la séance est due.';
 let seances=null,code=(new URLSearchParams(location.search).get('c')||'').toLowerCase();
 try{code=code||localStorage.getItem('nrv_code')||''}catch(e){}
 const hh=h=>h.replace(':','h').replace(/h00$/,'h').replace(/^0/,'');
@@ -118,18 +118,40 @@ function chat(){
   t.onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();send()}};
   const b=btn('Envoyer','go',send);b.id='env';f.append(t,b);f.onsubmit=e=>e.preventDefault();zone.replaceChildren(f,mentions());
 }
+// Moins de 12 h avant : l'absence ne se note plus, la séance est due. Elle peut seulement prévenir Ilam.
+const avant=l=>{if(l.type!=='absence')return null;const S=(seances||[]).filter(s=>s.jour===l.jour),q=S.length===1?S[0]:S.find(s=>hh(s.heure)===l.heure);return heures(l.jour,q?q.heure:l.heure)};
+const tard=l=>{const a=avant(l);return a!=null&&a<12};
+const prevenir=(j,h)=>{const t='Je ne viens pas '+jour(j)+(h?' à '+hh(h):'')+'. Je sais que la séance est due.';return seances?btn('Prévenir Ilam que je ne viens pas','back',()=>direct(t)):link('Prévenir Ilam sur WhatsApp','alt',wa('Coucou Ilam, c’est '+prenom.replace(/\.$/,'')+'. '+t))};
+function carte(s,titre){
+  const n=el('div','note'),q=jour(s.jour)+' à '+hh(s.heure);
+  const pose=(...x)=>n.replaceChildren(el('b','',titre||q),...(titre?[el('span','',q)]:[]),...x);
+  const base=()=>{
+    if(s.absence)return pose(el('p','hint','Absence envoyée. Ilam te confirme.'));
+    if(heures(s.jour,s.heure)<12)return pose(el('p','due','Si tu es absente : séance due'),el('p','hint','C’est dans moins de 12 h : tu ne peux plus noter ton absence.'),prevenir(s.jour,s.heure));
+    pose(btn('Noter mon absence','pt',()=>{
+      const er=el('p','err');er.hidden=true;er.setAttribute('role','alert');
+      const b=btn('Oui, envoyer à Ilam','go',async()=>{if(heures(s.jour,s.heure)<12)return base();b.disabled=true;er.hidden=true;
+        try{if(LIVE){const r=await rpc('presentiel_noter',{p_prenom:prenom,p_lignes:[{type:'absence',jour:s.jour,heure:hh(s.heure),note:''}]});if(!r.ok)throw 0}s.absence=true;base()}
+        catch(e){er.textContent='Ça n’est pas parti. Réessaie, ou écris à Ilam.';er.hidden=false;b.disabled=false}});
+      pose(el('p','hint','Tu ne viens pas à cette séance ?'),b,er,btn('Non, je viens','back',base))}))};
+  base();return n;
+}
 function verifier(L){
-  const c=L.map(l=>{const n=el('div','note');n.append(el('b','',NOM[l.type]),el('span','',detail(l)));if(l.type==='absence'){const S=(seances||[]).filter(s=>s.jour===l.jour),q=S.length===1?S[0]:S.find(s=>hh(s.heure)===l.heure),a=heures(l.jour,q?q.heure:l.heure);if(a!=null&&a<12)n.append(el('p','err','C’est dans moins de 12 h : la séance est due. Si tu as un vrai imprévu, vois avec Ilam.'))}return n});
+  const T0=L.filter(tard);L=L.filter(l=>!tard(l));
+  const D=T0.map(l=>{const n=el('div','note');n.append(el('b','',detail({...l,note:''})),el('p','due','Séance due'),el('p','hint','C’est dans moins de 12 h : tu ne peux plus noter ton absence.'),prevenir(l.jour,l.heure));return n});
+  if(!L.length){zone.replaceChildren(...D,btn('Revenir à Junior','back',()=>{T=[];chat();if(seances)zone.append(...plusB())}));log.scrollTop=1e9;return}
+  const c=L.map(l=>{const n=el('div','note');n.append(el('b','',NOM[l.type]),el('span','',detail(l)));return n});
   const er=el('p','err');er.hidden=true;er.setAttribute('role','alert');
   const b=btn('C’est bon, envoie à Ilam','go',async()=>{b.disabled=true;b.textContent='Envoi…';er.hidden=true;
     try{if(LIVE){const r=await fetch(SB+'/rest/v1/rpc/presentiel_noter',{method:'POST',headers:{apikey:KEY,Authorization:'Bearer '+KEY,'Content-Type':'application/json'},body:JSON.stringify({p_prenom:prenom,p_lignes:L})});if(!r.ok)throw 0}
+      L.forEach(l=>{if(l.type==='absence'&&seances)seances.filter(s=>s.jour===l.jour).forEach(s=>s.absence=true)});
       say('C’est noté, '+prenom.replace(/\.$/,'')+'. Rien n’est confirmé pour l’instant : c’est Ilam qui te répond.');
       const vite=L.some(l=>l.jour&&Date.parse(l.jour)-Date.now()<864e5*1.5);
       if(vite)say('C’est pour très bientôt : préviens aussi Ilam sur WhatsApp, elle le verra plus vite.');
       const w=link('Prévenir aussi Ilam sur WhatsApp',vite?'go':'alt',wa('Coucou Ilam, c’est '+prenom.replace(/\.$/,'')+'. '+L.map(l=>NOM[l.type]+' : '+detail(l)).join('. ')+'.'));
       zone.replaceChildren(w,btn('Noter autre chose','back',()=>{T=[];chat();say('Je t’écoute.');$('msg').focus()}),...garder());
     }catch(e){b.disabled=false;b.textContent='C’est bon, envoie à Ilam';er.textContent='L’envoi n’a pas fonctionné. Réessaie, ou écris à Ilam sur WhatsApp.';er.hidden=false}});
-  zone.replaceChildren(...c,b,er,btn('Corriger','back',()=>{chat();say('Dis-moi ce que je change.');$('msg').focus()}));log.scrollTop=1e9;
+  zone.replaceChildren(...D,...c,b,er,btn('Corriger','back',()=>{chat();say('Dis-moi ce que je change.');$('msg').focus()}));log.scrollTop=1e9;
 }
 let inst=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();inst=e});
 const garder=()=>{
@@ -146,7 +168,7 @@ function debut(){
   zone.replaceChildren(f,...garder(),mentions());
 }
 let contrats=[];const eu0=n=>Number(n).toLocaleString('fr-FR')+' €';
-const plusB=()=>[btn('Écrire directement à Ilam','back',direct),btn('Mes paiements et factures','back',comptes),...(contrats.length?[btn('Mon contrat','back',contrat)]:[])];
+const plusB=()=>[btn('Écrire directement à Ilam','back',()=>direct()),btn('Mes paiements et factures','back',comptes),...(contrats.length?[btn('Mon contrat','back',contrat)]:[])];
 const lireContrats=async()=>{try{const r=await rpc('presentiel_mes_contrats',{p_code:code});if(r.ok)contrats=await r.json()||[]}catch(e){}};
 const retour=()=>{$('app').classList.remove('plein');chat();zone.append(...plusB());log.scrollTop=1e9};
 function contrat(){
@@ -188,8 +210,8 @@ async function comptes(){
 }
 const rpc=(f,b)=>fetch(SB+'/rest/v1/rpc/'+f,{method:'POST',headers:{apikey:KEY,Authorization:'Bearer '+KEY,'Content-Type':'application/json'},body:JSON.stringify(b)});
 async function fil(){try{const r=await rpc('presentiel_mes_messages',{p_code:code}),L=r.ok?await r.json():[];L.slice(-5).forEach(x=>{if(x.de==='eleve')return say(x.texte,'me');const b=el('div','note'),t=el('span','',x.texte);t.style.whiteSpace='pre-line';t.style.color='var(--paper)';b.append(el('b','','Message d’Ilam'),t);log.append(b)})}catch(e){}}
-function direct(){
-  const f=el('form'),l=el('label','','Ton message à Ilam'),t=el('textarea');t.id='msg';t.maxLength=800;t.required=true;t.style.minHeight='96px';l.append(t);
+function direct(pre){
+  const f=el('form'),l=el('label','','Ton message à Ilam'),t=el('textarea');t.id='msg';t.maxLength=800;t.required=true;t.style.minHeight='96px';if(pre)t.value=pre;l.append(t);
   const b=el('button','go','Envoyer à Ilam'),er=el('p','err');er.hidden=true;er.setAttribute('role','alert');f.append(l,b,er);
   f.onsubmit=async e=>{e.preventDefault();const x=t.value.trim();if(!x)return;b.disabled=true;er.hidden=true;try{const r=await rpc('presentiel_repondre',{p_code:code,p_texte:x});if(!r.ok)throw 0;say(x,'me');say('C’est envoyé à Ilam. Si c’est pressé, écris-lui aussi sur WhatsApp.');chat();zone.append(...plusB())}catch(_){er.textContent='Ça n’est pas parti. Réessaie, ou écris-lui sur WhatsApp.';er.hidden=false;b.disabled=false}};
   zone.replaceChildren(f,btn('Revenir à Junior','back',()=>{chat();zone.append(...plusB())}),mentions());t.focus();
@@ -201,8 +223,8 @@ async function perso(){
     prenom=d.prenom;seances=d.seances;const P=prenom.replace(/ .\.?$/,'');
     say('Salut '+P+' ! Moi c’est Junior, l’IA d’Ilam.');
     const n=seances[0];
-    if(n){const b=el('div','note'),t=el('b','','Ta prochaine séance');b.append(t,el('span','',jour(n.jour)+' à '+hh(n.heure)));log.append(b);
-      if(seances.length>1)log.append(btn('Voir toutes mes séances','back',e=>{e.target.remove();say('Voilà ce qu’Ilam a noté :\n'+seances.map(s=>jour(s.jour)+' à '+hh(s.heure)).join('\n')).style.whiteSpace='pre-line'}))}
+    if(n){log.append(carte(n,'Ta prochaine séance'));
+      if(seances.length>1)log.append(btn('Voir toutes mes séances','back',e=>e.target.replaceWith(...seances.slice(1).map(s=>carte(s)))))}
     await Promise.all([fil(),lireContrats()]);if(moi!==tour)return;
     const cs=contrats.find(x=>x.statut==='a_signer');if(cs){const b=el('div','note');b.append(el('b','','Ton contrat est prêt'),el('p','hint','Carnet de '+cs.contenu.seances+' séances, '+eu0(cs.contenu.prix)+'. Lis-le tranquillement chez toi.'),btn('Lire et signer','go',contrat));b.lastChild.style.marginTop='10px';log.append(b)}
     say(n?'Tu dois annuler ou déplacer une séance, ou donner tes dispos ? Écris-moi.':'Je n’ai pas encore tes prochaines séances ici, demande à Ilam. Tu peux quand même me donner tes dispos.');
