@@ -1,0 +1,1 @@
+{"name": "Junior coach", "short_name": "Junior coach", "id": "/coach", "start_url": "/coach", "scope": "/coach", "display": "standalone", "background_color": "#0b0b0b", "theme_color": "#0b0b0b", "icons": [{"src": "coach-icone.png", "sizes": "512x512", "type": "image/png"}]}

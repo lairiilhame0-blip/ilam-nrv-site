@@ -140,6 +140,14 @@ function debut(){
   const b=el('button','go','C’est parti');f.append(l,b);f.onsubmit=e=>{e.preventDefault();prenom=i.value.trim();if(prenom.length<2)return;try{localStorage.setItem('nrv_prenom',prenom)}catch(x){}log.replaceChildren();say(HELLO);chat();$('msg').focus()};
   zone.replaceChildren(f,...garder(),mentions());
 }
+const rpc=(f,b)=>fetch(SB+'/rest/v1/rpc/'+f,{method:'POST',headers:{apikey:KEY,Authorization:'Bearer '+KEY,'Content-Type':'application/json'},body:JSON.stringify(b)});
+async function fil(){try{const r=await rpc('presentiel_mes_messages',{p_code:code}),L=r.ok?await r.json():[];L.slice(-5).forEach(x=>{if(x.de==='eleve')return say(x.texte,'me');const b=el('div','note'),t=el('span','',x.texte);t.style.whiteSpace='pre-line';t.style.color='var(--paper)';b.append(el('b','','Message d’Ilam'),t);log.append(b)})}catch(e){}}
+function direct(){
+  const f=el('form'),l=el('label','','Ton message à Ilam'),t=el('textarea');t.id='msg';t.maxLength=800;t.required=true;t.style.minHeight='96px';l.append(t);
+  const b=el('button','go','Envoyer à Ilam'),er=el('p','err');er.hidden=true;er.setAttribute('role','alert');f.append(l,b,er);
+  f.onsubmit=async e=>{e.preventDefault();const x=t.value.trim();if(!x)return;b.disabled=true;er.hidden=true;try{const r=await rpc('presentiel_repondre',{p_code:code,p_texte:x});if(!r.ok)throw 0;say(x,'me');say('C’est envoyé à Ilam. Si c’est pressé, écris-lui aussi sur WhatsApp.');chat();zone.append(btn('Écrire directement à Ilam','back',direct))}catch(_){er.textContent='Ça n’est pas parti. Réessaie, ou écris-lui sur WhatsApp.';er.hidden=false;b.disabled=false}};
+  zone.replaceChildren(f,btn('Revenir à Junior','back',()=>{chat();zone.append(btn('Écrire directement à Ilam','back',direct))}),mentions());t.focus();
+}
 async function perso(){
   tour++;T=[];busy=false;log.replaceChildren();zone.replaceChildren();const moi=tour;
   try{const r=await fetch(SB+'/rest/v1/rpc/presentiel_mes_seances',{method:'POST',headers:{apikey:KEY,Authorization:'Bearer '+KEY,'Content-Type':'application/json'},body:JSON.stringify({p_code:code})});
@@ -149,8 +157,9 @@ async function perso(){
     const n=seances[0];
     if(n){const b=el('div','note'),t=el('b','','Ta prochaine séance');b.append(t,el('span','',jour(n.jour)+' à '+hh(n.heure)));log.append(b);
       if(seances.length>1)log.append(btn('Voir toutes mes séances','back',e=>{e.target.remove();say('Voilà ce qu’Ilam a noté :\n'+seances.map(s=>jour(s.jour)+' à '+hh(s.heure)).join('\n')).style.whiteSpace='pre-line'}))}
+    await fil();if(moi!==tour)return;
     say(n?'Tu dois annuler ou déplacer une séance, ou donner tes dispos ? Écris-moi.':'Je n’ai pas encore tes prochaines séances ici, demande à Ilam. Tu peux quand même me donner tes dispos.');
-    chat();zone.append(...garder());
+    chat();zone.append(btn('Écrire directement à Ilam','back',direct),...garder());
     history.replaceState(null,'','?c='+code);try{localStorage.setItem('nrv_code',code)}catch(e){}
   }catch(e){if(moi!==tour)return;seances=null;numero()}
 }
