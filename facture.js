@@ -16,6 +16,22 @@ window.facturePDF=async f=>{
   y+=10;if(!av){y=w(c.paye_le?'Payée le '+j(c.paye_le)+(MODE[c.mode]||'')+'.':'À payer à réception de la facture.',20,y,{l:170,b:1});y=w('Escompte pour paiement anticipé : néant.',20,y+2,{s:9,l:170})}
   return new File([d.output('blob')],f.numero+'.pdf',{type:'application/pdf'});
 };
+window.contratPDF=async c=>{
+  await charge();const k=c.contenu,d=new window.jspdf.jsPDF({unit:'mm',format:'a4'});let y=24;
+  const w=(x,o={})=>{d.setFont('helvetica',o.b?'bold':'normal');d.setFontSize(o.s||10.5);const h=(o.s||10.5)*.42;for(const l of d.splitTextToSize(t(x),170)){if(y>280){d.addPage();y=22}d.text(l,20,y);y+=h}y+=o.g??1.5};
+  const q=s=>new Intl.DateTimeFormat('fr-FR',{timeZone:'Europe/Paris',dateStyle:'long',timeStyle:'short'}).format(new Date(s));
+  w('CONTRAT DE COACHING SPORTIF',{b:1,s:18,g:2});w('Carnet de '+k.seances+' séances, '+e(k.prix),{b:1,s:12,g:6});
+  w('La coach',{b:1});w(k.coach.nom+(/\b(EI|entrepreneur individuel)\b/i.test(k.coach.nom)?'':', Entrepreneur individuel (EI)'));w(k.coach.adresse);w('SIRET : '+k.coach.siret);w(k.coach.contact,{g:5});
+  w("L'élève",{b:1});w(c.nom);w(c.adresse,{g:6});
+  for(const a of k.articles){if(y>262){d.addPage();y=22}w(a.t,{b:1});w(a.x,{g:4})}
+  if(y>205){d.addPage();y=22}y+=3;
+  w('Signature',{b:1});w("Signé électroniquement par "+c.nom+" le "+q(c.signe_le)+" (heure de Paris).");
+  w(c.commence_avant?"L'élève demande à commencer avant la fin des 14 jours. Si elle se rétracte ensuite, les séances déjà faites restent dues.":"L'élève n'a pas demandé à commencer avant la fin des 14 jours.");
+  d.addImage(c.signature,'PNG',20,y,66,24.2);y+=30;
+  if(c.retracte_le)w('Contrat rétracté par l\'élève le '+q(c.retracte_le)+'.',{b:1});
+  w('Empreinte du contrat : '+c.empreinte,{s:8});
+  return new File([d.output('blob')],'contrat-'+k.seances+'-seances.pdf',{type:'application/pdf'});
+};
 window.donnerPDF=async F=>{
   if(/iPhone|iPad|Android/i.test(navigator.userAgent)&&navigator.canShare&&navigator.canShare({files:[F]})){try{await navigator.share({files:[F]});return}catch(x){if(x.name==='AbortError')return}}
   const a=document.createElement('a');a.href=URL.createObjectURL(F);a.download=F.name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),6e4)};
