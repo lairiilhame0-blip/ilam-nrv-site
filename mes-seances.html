@@ -216,14 +216,20 @@ function direct(pre){
   f.onsubmit=async e=>{e.preventDefault();const x=t.value.trim();if(!x)return;b.disabled=true;er.hidden=true;try{const r=await rpc('presentiel_repondre',{p_code:code,p_texte:x});if(!r.ok)throw 0;say(x,'me');say('C’est envoyé à Ilam. Si c’est pressé, écris-lui aussi sur WhatsApp.');chat();zone.append(...plusB())}catch(_){er.textContent='Ça n’est pas parti. Réessaie, ou écris-lui sur WhatsApp.';er.hidden=false;b.disabled=false}};
   zone.replaceChildren(f,btn('Revenir à Junior','back',()=>{chat();zone.append(...plusB())}),mentions());t.focus();
 }
+// Agenda du téléphone : un fichier .ics avec ses séances à venir (pas de rappel, choix d'Ilam).
+function agenda(){const z=x=>String(x).padStart(2,'0'),f=(j,h,k)=>{const[H,M]=h.split(':').map(Number),m=H*60+M+k;return j.replace(/-/g,'')+'T'+z(Math.floor(m/60))+z(m%60)+'00'},now=new Date().toISOString().replace(/[-:]/g,'').slice(0,15)+'Z';
+  const L=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Ilam NRV//Mes seances//FR','CALSCALE:GREGORIAN','METHOD:PUBLISH',...seances.flatMap(s=>['BEGIN:VEVENT','UID:nrv-'+s.jour+'-'+s.heure.replace(':','')+'-'+code.slice(0,6)+'@ilamnrv.fr','DTSTAMP:'+now,'DTSTART;TZID=Europe/Paris:'+f(s.jour,s.heure,0),'DTEND;TZID=Europe/Paris:'+f(s.jour,s.heure,60),'SUMMARY:Séance avec Ilam NRV'+(binome?' (à deux)':''),'END:VEVENT']),'END:VCALENDAR'];
+  const u=URL.createObjectURL(new Blob([L.join('\r\n')],{type:'text/calendar'})),a=document.createElement('a');a.href=u;a.download='seances-ilam-nrv.ics';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),6e4)}
+let binome=null;
 async function perso(){
   tour++;T=[];busy=false;log.replaceChildren();zone.replaceChildren();const moi=tour;
   try{const r=await fetch(SB+'/rest/v1/rpc/presentiel_mes_seances',{method:'POST',headers:{apikey:KEY,Authorization:'Bearer '+KEY,'Content-Type':'application/json'},body:JSON.stringify({p_code:code})});
     const d=r.ok?await r.json():null;if(moi!==tour)return;if(!d)throw 0;
-    prenom=d.prenom;seances=d.seances;const P=prenom.replace(/ .\.?$/,'');
+    prenom=d.prenom;seances=d.seances;binome=d.binome||null;const P=prenom.replace(/ .\.?$/,'');
     say('Salut '+P+' ! Moi c’est Junior, l’IA d’Ilam.');
+    const V=(d.vacances||[])[0];if(V){const b=el('div','note');b.append(el('b','','🌴 Ilam est en vacances'),el('p','hint','Du '+jour(V.du)+' au '+jour(V.au)+'. Pas de séance pendant ces dates.'));log.append(b)}
     const n=seances[0];
-    if(n){log.append(carte(n,'Ta prochaine séance'));
+    if(n){log.append(carte(n,'Ta prochaine séance'));if(binome)log.append(el('p','hint','Tu viens à deux avec '+binome.replace(/ .\.?$/,'')+' : 90 € la séance à deux, réglée à la séance. Si une seule vient, c’est une séance solo à 60 €.'));log.append(btn('📅 Ajouter mes séances à mon agenda','back',agenda));
       if(seances.length>1)log.append(btn('Voir toutes mes séances','back',e=>e.target.replaceWith(...seances.slice(1).map(s=>carte(s)))))}
     await Promise.all([fil(),lireContrats()]);if(moi!==tour)return;
     const cs=contrats.find(x=>x.statut==='a_signer');if(cs){const b=el('div','note');b.append(el('b','','Ton contrat est prêt'),el('p','hint','Carnet de '+cs.contenu.seances+' séances, '+eu0(cs.contenu.prix)+'. Lis-le tranquillement chez toi.'),btn('Lire et signer','go',contrat));b.lastChild.style.marginTop='10px';log.append(b)}
