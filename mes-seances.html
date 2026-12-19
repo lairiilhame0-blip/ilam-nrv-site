@@ -201,7 +201,7 @@ function fini(c,A){
 // Ce qu'il reste à régler, mois par mois (l'élève doit comprendre ce qu'elle paye).
 const MOIS=m=>{const t=new Date(m+'-15T12:00:00Z').toLocaleDateString('fr-FR',{month:'long',year:'numeric',timeZone:'UTC'});return t[0].toUpperCase()+t.slice(1)},eu2=n=>Number(n).toLocaleString('fr-FR',{maximumFractionDigits:2})+' €';
 function aRegler(L){if(!L||!L.length)return null;const c=new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/Paris'}).format(new Date()).slice(0,7),b=el('div','note dette'),T=L.reduce((t,l)=>t+(+l.montant||0),0);b.append(el('b','','Ce qu’il te reste à régler'));
-  L.forEach(l=>{const r=el('div','ligne'),g=el('div'),n=l.seances+(l.seances>1?' séances':' séance');g.append(el('b','',MOIS(l.mois)+(l.mois<c?' · reliquat':'')),el('small','',(l.mois<c?'Pas encore réglé : ':'')+n+(+l.montant===l.seances*60?' × 60 €':'')));r.append(g,el('b','',eu2(l.montant)));b.append(r)});
+  L.forEach(l=>{const r=el('div','ligne'),g=el('div'),n=l.seances+(l.seances>1?' séances':' séance');g.append(el('b','',MOIS(l.mois)+(l.mois<c?' · reliquat':'')),el('small','',(l.mois<c?'Pas encore réglé : ':'')+n+(+l.montant===l.seances*50?' × 50 €':'')));r.append(g,el('b','',eu2(l.montant)));b.append(r)});
   if(L.length>1){const r=el('div','ligne total');r.append(el('b','','Total'),el('b','',eu2(T)));b.append(r)}
   b.append(el('p','hint','Ce sont tes séances faites, ou dues après une absence prévenue trop tard, pas encore payées. Une question ? Écris à Ilam.'));b.dataset.total=T;return b}
 async function comptes(){
@@ -235,7 +235,7 @@ async function perso(){
     say('Salut '+P+' ! Moi c’est Junior, l’IA d’Ilam.');
     const V=(d.vacances||[])[0];if(V){const b=el('div','note');b.append(el('b','','🌴 Ilam est en vacances'),el('p','hint','Du '+jour(V.du)+' au '+jour(V.au)+'. Pas de séance pendant ces dates.'));log.append(b)}
     const n=seances[0];
-    if(n){log.append(carte(n,'Ta prochaine séance'));if(binome)log.append(el('p','hint','Tu viens à deux avec '+binome.replace(/ .\.?$/,'')+' : 90 € la séance à deux, réglée à la séance. Si une seule vient, c’est une séance solo à 60 €.'));log.append(btn('📅 Ajouter mes séances à mon agenda','back',agenda));
+    if(n){log.append(carte(n,'Ta prochaine séance'));if(binome)log.append(el('p','hint','Tu viens à deux avec '+binome.replace(/ .\.?$/,'')+' : 90 € la séance à deux, réglée à la séance. Si une seule vient, c’est une séance solo à 50 €.'));log.append(btn('📅 Ajouter mes séances à mon agenda','back',agenda));
       if(seances.length>1)log.append(btn('Voir toutes mes séances','back',e=>e.target.replaceWith(...seances.slice(1).map(s=>carte(s)))))}
     const A=aRegler(d.a_regler);if(A){A.append(btn('J’ai payé : prévenir Ilam','back',comptes));log.append(A)}
     await Promise.all([fil(),lireContrats()]);if(moi!==tour)return;
