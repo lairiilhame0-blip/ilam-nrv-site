@@ -201,9 +201,10 @@ function fini(c,A){
 // Ce qu'il reste à régler, mois par mois (l'élève doit comprendre ce qu'elle paye).
 const MOIS=m=>{const t=new Date(m+'-15T12:00:00Z').toLocaleDateString('fr-FR',{month:'long',year:'numeric',timeZone:'UTC'});return t[0].toUpperCase()+t.slice(1)},eu2=n=>Number(n).toLocaleString('fr-FR',{maximumFractionDigits:2})+' €';
 function aRegler(L){if(!L||!L.length)return null;const c=new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/Paris'}).format(new Date()).slice(0,7),b=el('div','note dette'),T=L.reduce((t,l)=>t+(+l.montant||0),0);b.append(el('b','','Ce qu’il te reste à régler'));
-  L.forEach(l=>{const r=el('div','ligne'),g=el('div'),n=l.seances+(l.seances>1?' séances':' séance');g.append(el('b','',MOIS(l.mois)+(l.mois<c?' · reliquat':'')),el('small','',(l.mois<c?'Pas encore réglé : ':'')+n+(+l.montant===l.seances*50?' × 50 €':'')));r.append(g,el('b','',eu2(l.montant)));b.append(r)});
+  L.forEach(l=>{const r=el('div','ligne'),g=el('div'),n=l.seances+(l.seances>1?' séances':' séance');g.append(el('b','',MOIS(l.mois)+(l.mois<c?' · reliquat':'')),el('small','',(l.mois<c?'Pas encore réglé : ':'')+n+(l.prix!=null?' × '+eu2(l.prix):'')));r.append(g,el('b','',eu2(l.montant)));b.append(r)});
   if(L.length>1){const r=el('div','ligne total');r.append(el('b','','Total'),el('b','',eu2(T)));b.append(r)}
   b.append(el('p','hint','Ce sont tes séances faites, ou dues après une absence prévenue trop tard, pas encore payées. Une question ? Écris à Ilam.'));b.dataset.total=T;return b}
+function forfaitCarte(f){if(!f||!f.du||!f.prix)return null;const b=el('div','note dette'),m=f.du>=f.seances?f.prix:Math.round(f.du*f.prix/f.seances*100)/100,r=el('div','ligne'),g=el('div');b.append(el('b','','Ce qu’il te reste à régler'));g.append(el('b','','Forfait de '+f.seances+' séances'),el('small','',f.du>=f.seances?'Pas encore réglé':f.du+' séances pas encore réglées'));r.append(g,el('b','',eu2(m)));b.append(r,el('p','hint','Il te reste '+f.restantes+' séance'+(f.restantes>1?'s':'')+' sur ton forfait. Une question ? Écris à Ilam.'));b.dataset.total=m;return b}
 async function comptes(){
   zone.replaceChildren(el('p','hint','Je charge…'));let d={reglements:[],factures:[]};try{const r=await rpc('presentiel_mes_comptes',{p_code:code});if(!r.ok)throw 0;d=await r.json()||d}catch(e){chat();zone.append(...plusB());return say('Ça n’a pas chargé. Réessaie.')}
   const MO={especes:'en espèces',virement:'par virement',autre:'autre moyen'},ST={declare:'en attente d’Ilam',confirme:'confirmé',refuse:'pas reçu, vois avec Ilam'},eu=n=>n==null?'':Number(n).toLocaleString('fr-FR',{maximumFractionDigits:2})+' €',j=new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/Paris'}).format(new Date());
@@ -212,7 +213,7 @@ async function comptes(){
   const q=el('form');q.innerHTML='<label>J’ai payé le<input id="pj" type="date" required></label><label>Comment<select id="pm"><option value="especes">En espèces</option><option value="virement">Par virement</option><option value="autre">Autre</option></select></label><label>Montant en €<input id="pe" inputmode="decimal" required pattern="[0-9]+([.,][0-9]{1,2})?" placeholder="Ex. 180"></label>';
   const b=el('button','go','Prévenir Ilam que j’ai payé'),er=el('p','err');er.hidden=true;er.setAttribute('role','alert');q.append(b,er);
   q.onsubmit=async e=>{e.preventDefault();b.disabled=true;er.hidden=true;try{const r=await rpc('presentiel_declarer',{p_code:code,p_jour:$('pj').value,p_mode:$('pm').value,p_montant:+$('pe').value.replace(',','.'),p_seances:null});if(!r.ok)throw 0;say('C’est noté. Ilam vérifie et confirme.');chat();zone.append(...plusB())}catch(_){er.textContent='Ça n’est pas parti. Vérifie la date et le montant, puis réessaie.';er.hidden=false;b.disabled=false}};
-  const A=aRegler(d.a_regler);zone.replaceChildren(...(A?[A]:[]),q,...L,...F,btn('Retour','back',()=>{chat();zone.append(...plusB())}));$('pj').max=j;$('pj').value=j;if(A)$('pe').value=String(A.dataset.total).replace('.',',');zone.scrollTop=0;
+  const A=aRegler(d.a_regler)||forfaitCarte(FO);zone.replaceChildren(...(A?[A]:[]),q,...L,...F,btn('Retour','back',()=>{chat();zone.append(...plusB())}));$('pj').max=j;$('pj').value=j;if(A)$('pe').value=String(A.dataset.total).replace('.',',');zone.scrollTop=0;
 }
 const rpc=(f,b)=>fetch(SB+'/rest/v1/rpc/'+f,{method:'POST',headers:{apikey:KEY,Authorization:'Bearer '+KEY,'Content-Type':'application/json'},body:JSON.stringify(b)});
 async function fil(){try{const r=await rpc('presentiel_mes_messages',{p_code:code}),L=r.ok?await r.json():[];L.slice(-5).forEach(x=>{if(x.de==='eleve')return say(x.texte,'me');const b=el('div','note'),t=el('span','',x.texte);t.style.whiteSpace='pre-line';t.style.color='var(--paper)';b.append(el('b','','Message d’Ilam'),t);log.append(b)})}catch(e){}}
@@ -226,18 +227,18 @@ function direct(pre){
 function agenda(){const z=x=>String(x).padStart(2,'0'),f=(j,h,k)=>{const[H,M]=h.split(':').map(Number),m=H*60+M+k;return j.replace(/-/g,'')+'T'+z(Math.floor(m/60))+z(m%60)+'00'},now=new Date().toISOString().replace(/[-:]/g,'').slice(0,15)+'Z';
   const L=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Ilam NRV//Mes seances//FR','CALSCALE:GREGORIAN','METHOD:PUBLISH',...seances.flatMap(s=>['BEGIN:VEVENT','UID:nrv-'+s.jour+'-'+s.heure.replace(':','')+'-'+code.slice(0,6)+'@ilamnrv.fr','DTSTAMP:'+now,'DTSTART;TZID=Europe/Paris:'+f(s.jour,s.heure,0),'DTEND;TZID=Europe/Paris:'+f(s.jour,s.heure,60),'SUMMARY:Séance avec Ilam NRV'+(binome?' (à deux)':''),'END:VEVENT']),'END:VCALENDAR'];
   const u=URL.createObjectURL(new Blob([L.join('\r\n')],{type:'text/calendar'})),a=document.createElement('a');a.href=u;a.download='seances-ilam-nrv.ics';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),6e4)}
-let binome=null;
+let binome=null,prix=60,FO=null;
 async function perso(){
   tour++;T=[];busy=false;log.replaceChildren();zone.replaceChildren();const moi=tour;
   try{const r=await fetch(SB+'/rest/v1/rpc/presentiel_mes_seances',{method:'POST',headers:{apikey:KEY,Authorization:'Bearer '+KEY,'Content-Type':'application/json'},body:JSON.stringify({p_code:code})});
     const d=r.ok?await r.json():null;if(moi!==tour)return;if(!d)throw 0;
-    prenom=d.prenom;seances=d.seances;binome=d.binome||null;const P=prenom.replace(/ .\.?$/,'');
+    prenom=d.prenom;seances=d.seances;binome=d.binome||null;FO=d.forfait||null;prix=d.prix!=null?+d.prix:60;const P=prenom.replace(/ .\.?$/,'');
     say('Salut '+P+' ! Moi c’est Junior, l’IA d’Ilam.');
     const V=(d.vacances||[])[0];if(V){const b=el('div','note');b.append(el('b','','🌴 Ilam est en vacances'),el('p','hint','Du '+jour(V.du)+' au '+jour(V.au)+'. Pas de séance pendant ces dates.'));log.append(b)}
     const n=seances[0];
-    if(n){log.append(carte(n,'Ta prochaine séance'));if(binome)log.append(el('p','hint','Tu viens à deux avec '+binome.replace(/ .\.?$/,'')+' : 90 € la séance à deux, réglée à la séance. Si une seule vient, c’est une séance solo à 50 €.'));log.append(btn('📅 Ajouter mes séances à mon agenda','back',agenda));
+    if(n){log.append(carte(n,'Ta prochaine séance'));if(binome)log.append(el('p','hint','Tu viens à deux avec '+binome.replace(/ .\.?$/,'')+' : 90 € la séance à deux, réglée à la séance. Si une seule vient, c’est une séance solo à '+eu2(prix)+'.'));log.append(btn('📅 Ajouter mes séances à mon agenda','back',agenda));
       if(seances.length>1)log.append(btn('Voir toutes mes séances','back',e=>e.target.replaceWith(...seances.slice(1).map(s=>carte(s)))))}
-    const A=aRegler(d.a_regler);if(A){A.append(btn('J’ai payé : prévenir Ilam','back',comptes));log.append(A)}
+    const A=aRegler(d.a_regler)||forfaitCarte(d.forfait);if(A){A.append(btn('J’ai payé : prévenir Ilam','back',comptes));log.append(A)}
     await Promise.all([fil(),lireContrats()]);if(moi!==tour)return;
     const cs=contrats.find(x=>x.statut==='a_signer');if(cs){const b=el('div','note');b.append(el('b','','Ton contrat est prêt'),el('p','hint','Carnet de '+cs.contenu.seances+' séances, '+eu0(cs.contenu.prix)+'. Lis-le tranquillement chez toi.'),btn('Lire et signer','go',contrat));b.lastChild.style.marginTop='10px';log.append(b)}
     say(n?'Tu dois annuler ou déplacer une séance, ou donner tes dispos ? Écris-moi.':'Je n’ai pas encore tes prochaines séances ici, demande à Ilam. Tu peux quand même me donner tes dispos.');
