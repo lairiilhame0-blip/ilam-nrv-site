@@ -2,7 +2,7 @@
 <html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Ta promesse à toi-même</title>
 <meta name="description" content="14 jours pour reprendre le sport. Et cette fois, tenir."><meta name="robots" content="noindex"><meta name="theme-color" content="#33100A">
-<meta property="og:title" content="Ta promesse à toi-même"><meta property="og:description" content="14 jours pour reprendre le sport. Et cette fois, tenir. Avec Ilam, coach sportive."><meta property="og:image" content="https://ilamnrv.fr/live/partage-corde.jpg">
+<meta property="og:title" content="Ta promesse à toi-même"><meta property="og:description" content="14 jours pour reprendre le sport. Et cette fois, tenir. Avec Ilam.NRV, coach sportive."><meta property="og:image" content="https://ilamnrv.fr/live/partage-corde.jpg">
 <style>
 @font-face{font-family:Bodoni;font-weight:500;font-display:swap;src:url(live/bodoni.woff2) format("woff2")}
 @font-face{font-family:Bodoni;font-weight:500;font-style:italic;font-display:swap;src:url(live/bodoni-italique.woff2) format("woff2")}
@@ -63,7 +63,7 @@ const notes=(c)=>P.map((p,i)=>`<label class="nt"><span>${p[0]}<span class="sm">$
 const champ=(o,k,l,ph,z)=>`<label>${l}${z?`<textarea data-o="${o}" data-k="${k}" placeholder="${ph}" maxlength="240">${e(S[o][k])}</textarea>`:`<input type="text" data-o="${o}" data-k="${k}" placeholder="${ph}" maxlength="80" value="${e(S[o][k])}">`}</label>`;
 let pil=null,tours=0,tic=null;
 const E={
-debut:()=>`<div class="ctr" style="display:grid;gap:26px;padding-top:9vh"><p class="tag">Ta promesse à toi-même</p><h1 tabindex="-1">14 jours pour reprendre le sport. <i>Et cette fois, tenir.</i></h1><p class="p">Tu écris directement ici. Pas d’impression, pas de stylo, pas de compte à créer.</p><button class="btn" data-v="promesse">${S.p.d?'Reprendre mon guide':'Je commence'}</button><p class="sm">Ce que tu écris reste sur ton téléphone. Personne ne le lit, même pas moi.</p><p class="big" style="font-size:30px;font-style:italic">Ilam</p><p class="sm">Conseils généraux, qui ne remplacent pas un avis médical. Tu es enceinte, tu as une maladie, un traitement, une douleur, ou tu reprends après une longue pause : vois ton médecin avant de commencer.</p></div>`,
+debut:()=>`<div class="ctr" style="display:grid;gap:26px;padding-top:9vh"><p class="tag">Ta promesse à toi-même</p><h1 tabindex="-1">14 jours pour reprendre le sport. <i>Et cette fois, tenir.</i></h1><p class="p">Tu écris directement ici. Pas d’impression, pas de stylo, pas de compte à créer.</p><button class="btn" data-v="promesse">${S.p.d?'Reprendre mon guide':'Je commence'}</button><p class="sm">Ce que tu écris reste sur ton téléphone. Personne ne le lit, même pas moi.</p><p class="big" style="font-size:30px;font-style:italic">Ilam.NRV</p><p class="sm">Conseils généraux, qui ne remplacent pas un avis médical. Tu es enceinte, tu as une maladie, un traitement, une douleur, ou tu reprends après une longue pause : vois ton médecin avant de commencer.</p></div>`,
 promesse:()=>`<p class="tag">Ma promesse</p><h2 tabindex="-1">Cette année, je reprends le sport. <i>Et je ne me lâche plus.</i></h2><div class="carte">${champ('p','pre','Mon prénom','Ton prénom')}${champ('p','pq','Je le fais pour','Moi, mon dos, mon énergie…')}${champ('p','v','Dans 14 jours, je veux pouvoir dire','« J’ai tenu. »',1)}</div>
 <div class="carte"><p><b>Je signe avec le doigt</b></p><canvas id="sig" role="img" aria-label="Zone de signature"></canvas><button class="btn b2" id="eff" style="min-height:50px;font-size:16px">Effacer</button></div>
 <button class="btn" id="signer">${S.p.d?'Ma promesse est signée. Je continue':'Je signe ma promesse'}</button>${S.p.d?'<button class="btn b2" data-st="promesse">Partager ma promesse</button>':''}`,
@@ -101,7 +101,7 @@ if(st=='promesse'){T('Je reprends le sport.','500 100px Bodoni',C,y+150);T('Et j
 else if(st=='seance'){T('Séance '+S.s+'. Faite.',B,C,y+160);T('Je ne me lâche plus.',I,A,y+280)}
 else{T(n+(n>1?' jours tenus.':' jour tenu.'),B,C,y+160);T('Je ne me lâche plus.',I,A,y+280)}
 if(st!='promesse')for(let i=0;i<14;i++){const cx=540+((i%7)-3)*88,cy=y+390+(i>6?84:0);x.beginPath();x.arc(cx,cy,25,0,7);if(S.j[i+1]){x.fillStyle=A;x.fill()}else{x.lineWidth=3;x.strokeStyle='#A06A55';x.stroke()}}
-T('Avec Ilam, coach sportive','500 40px DM',C,y+(st=='promesse'?400:590));T('@ilam.nrv','500 40px DM',A,y+(st=='promesse'?456:646));c.setAttribute('aria-label','Aperçu de ta story')}
+T('Avec Ilam.NRV, coach sportive','500 40px DM',C,y+(st=='promesse'?400:590));T('@ilam.nrv','500 40px DM',A,y+(st=='promesse'?456:646));c.setAttribute('aria-label','Aperçu de ta story')}
 const ouvre=k=>{st=k;$('dm').textContent='Tes notes et tes réponses ne sont jamais sur l’image.';dessine();$('dlg').showModal()};
 $('fer').onclick=()=>$('dlg').close();document.querySelector('label[for=ph]').onkeydown=v=>{if(v.key=='Enter'||v.key==' '){v.preventDefault();$('ph').click()}};
 $('ph').onchange=async v=>{const f=v.target.files[0];if(!f)return;const u=URL.createObjectURL(f),i=new Image();i.onload=()=>{img=i;dessine();URL.revokeObjectURL(u)};i.onerror=()=>{$('dm').textContent='Cette photo ne s’ouvre pas. Essaie avec une autre.'};i.src=u};
