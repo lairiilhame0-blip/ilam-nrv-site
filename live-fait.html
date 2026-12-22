@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>Live avec Ilam</title><meta name="robots" content="noindex"><meta name="referrer" content="no-referrer">
+<style>@font-face{font-family:Bodoni;font-weight:500;src:url(live/bodoni.woff2) format("woff2")}@font-face{font-family:Bodoni;font-weight:500;font-style:italic;src:url(live/bodoni-italique.woff2) format("woff2")}@font-face{font-family:DM;font-weight:500;src:url(live/dm.woff2) format("woff2")}@font-face{font-family:DM;font-weight:700;src:url(live/dm-gras.woff2) format("woff2")}
+*{box-sizing:border-box}body{margin:0;min-height:100svh;display:grid;place-items:center;background:radial-gradient(ellipse 900px 700px at 50% 20%,#5b3a24,#2b1d14 50%,#110E0C);color:#FBF7F1;font:500 19px/1.55 DM,Arial,sans-serif;text-align:center}main{max-width:520px;padding:48px 24px;display:grid;gap:24px}h1{font:500 clamp(42px,11vw,66px)/1.06 Bodoni,Georgia,serif;margin:0;text-wrap:balance}h1:focus{outline:0}p{margin:0;color:#CBBFB2}b{color:#FBF7F1}i{color:#EBC49A}button{min-height:64px;border:0;border-radius:18px;background:linear-gradient(120deg,#FBF1E2,#E3AE7A);color:#1b120b;font:700 19px DM,Arial,sans-serif;padding:14px 24px;cursor:pointer}button:disabled{opacity:.6}:focus-visible{outline:3px solid #EBC49A;outline-offset:3px}a{color:#EBC49A}</style></head>
+<body><main id="m" aria-live="polite"><h1>Un instant…</h1></main>
+<script>{
+const SB='https://cgpqkeuxdhkydkheqmja.supabase.co/rest/v1/rpc/',KEY='sb_publishable_RktySkz4hVgMCdM8EKS4Aw_o5-29vI3',m=document.getElementById('m');
+const q=new URLSearchParams(location.hash.slice(1)),ok=x=>/^[0-9a-f-]{36}$/i.test(x||''),E=(t,x)=>{const e=document.createElement(t);e.textContent=x;return e};
+const dit=(h,...r)=>{const t=E('h1',h);t.tabIndex=-1;m.replaceChildren(t,...r);t.focus({preventScroll:true})};
+const rpc=async(f,j)=>{const r=await fetch(SB+f,{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json'},body:JSON.stringify({p_jeton:j})});if(!r.ok)throw 0;return r.json()};
+const perdu=()=>dit('Ce lien ne marche plus.',E('p','Pas grave. Écris-moi sur Instagram : @ilam.nrv.'));
+const essaie=f=>f().catch(()=>{const b=E('button','Réessayer');b.onclick=()=>essaie(f);dit('Ça n’a pas marché.',E('p','Vérifie ta connexion.'),b)});
+if(ok(q.get('j')))essaie(async()=>{const p=await rpc('live_fait',q.get('j'));if(!p)return perdu();dit('Tu l’as fait, '+p+'.',E('p','Pas lundi, pas demain. Maintenant. Tu as déjà commencé.'),E('p','Ce soir, tu recommences. Et je t’attends mardi 12 janvier à 20h30.'))});
+else if(ok(q.get('stop'))){const b=E('button','Je ne viens plus');b.onclick=()=>{b.disabled=true;essaie(async()=>{await rpc('live_annule',q.get('stop'));dit('C’est noté.',E('p','Je t’ai enlevée de la liste et tes coordonnées sont effacées. Si tu changes d’avis, tu sais où me trouver.'))})};dit('Tu ne peux plus venir ?',E('p','Touche le bouton : ta place est libérée et tu ne reçois plus rien pour ce live.'),b)}
+else perdu();
+}</script></body></html>
