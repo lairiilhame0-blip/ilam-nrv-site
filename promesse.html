@@ -8,7 +8,7 @@
 @font-face{font-family:Bodoni;font-weight:500;font-style:italic;font-display:swap;src:url(live/bodoni-italique.woff2) format("woff2")}
 @font-face{font-family:DM;font-weight:500;font-display:swap;src:url(live/dm.woff2) format("woff2")}
 @font-face{font-family:DM;font-weight:700;font-display:swap;src:url(live/dm-gras.woff2) format("woff2")}
-@font-face{font-family:Main;font-weight:400;font-display:swap;src:url(live/main.woff2) format("woff2")}
+@font-face{font-family:Main;font-weight:400;font-display:swap;src:url(live/plume.woff2) format("woff2")}
 :root{color-scheme:dark;--n:#0F0504;--b:#210C08;--c:#FBF7F1;--t:#DCC6B8;--a:#F5BE85;--l:#57291E}
 *{box-sizing:border-box;min-width:0}[hidden]{display:none!important}h1,h2,h3,p,ul,ol,fieldset{margin:0;padding:0;border:0}ul,ol{list-style:none}
 body{margin:0;min-height:100dvh;background:radial-gradient(ellipse 900px 620px at 50% 0,#7A2A15,#33100A 50%,var(--n)) no-repeat var(--n);color:var(--c);font:500 18px/1.55 DM,Arial,sans-serif;overflow-x:clip}
@@ -30,7 +30,7 @@ table{width:100%;border-collapse:collapse;font-size:16px}td,th{text-align:left;v
 .sem{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;align-items:end}.sem div{display:grid;gap:8px;text-align:center;font-size:14px;color:var(--t)}.sem b{display:block;border-radius:8px;background:#43201A;height:8px}.sem .ok b{background:linear-gradient(#FBF1E2,#D98443)}
 nav{position:fixed;inset:auto 0 0;z-index:5;background:#180806;border-top:1px solid var(--l);display:grid;grid-template-columns:repeat(5,minmax(0,1fr));padding:6px max(6px,env(safe-area-inset-right,0px)) calc(6px + env(safe-area-inset-bottom,0px)) max(6px,env(safe-area-inset-left,0px))}nav button{border:0;background:none;min-height:54px;padding:4px 2px;font-size:13px;line-height:1.2;color:var(--t);cursor:pointer;border-radius:12px;display:grid;gap:5px;justify-items:center;align-content:center}nav svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}nav button[aria-current]{color:var(--a);font-weight:700}
 dialog{width:min(100vw,520px);max-width:none;max-height:100dvh;margin:auto;border:1px solid var(--l);border-radius:24px;background:#180806;color:var(--c);padding:22px 20px}dialog::backdrop{background:rgba(0,0,0,.75)}dialog>div{display:grid;gap:14px}#vue{display:block;height:min(46dvh,430px);width:auto;margin:auto;border-radius:16px}
-.main{font:400 38px/1.5 Main,cursive;color:var(--c)}.ig{display:inline-flex;align-items:center;gap:10px;color:var(--a);font-weight:700;font-size:20px;text-decoration:none;min-height:48px}
+.main{font:400 42px/1.3 Main,cursive;transform:rotate(-3deg);color:var(--c)}.ig{display:inline-flex;align-items:center;gap:10px;color:var(--a);font-weight:700;font-size:20px;text-decoration:none;min-height:48px}
 .min{font:500 64px/1 Bodoni,Georgia,serif;text-align:center;font-variant-numeric:lining-nums tabular-nums}
 </style></head><body>
 <main id="m"></main>
@@ -65,7 +65,7 @@ const notes=(c)=>P.map((p,i)=>`<label class="nt"><span>${p[0]}<span class="sm">$
 const champ=(o,k,l,ph,z)=>`<label>${l}${z?`<textarea data-o="${o}" data-k="${k}" placeholder="${ph}" maxlength="240">${e(S[o][k])}</textarea>`:`<input type="text" data-o="${o}" data-k="${k}" placeholder="${ph}" maxlength="80" value="${e(S[o][k])}">`}</label>`;
 let pil=null,tours=0,tic=null;
 const E={
-debut:()=>`<div class="ctr" style="display:grid;gap:26px;padding-top:9vh"><p class="tag">Ta promesse à toi-même</p><h1 tabindex="-1">14 jours pour reprendre le sport. <i>Et cette fois, tenir.</i></h1><p class="p">Tu écris directement ici. Pas d’impression, pas de stylo, pas de compte à créer.</p><button class="btn" data-v="promesse">${S.p.d?'Rouvrir mon journal':'Je commence'}</button><p class="main" style="font-size:27px;color:var(--a)">Ton journal de bord</p><p class="main">Ilam.NRV</p><p class="sm">Conseils généraux, qui ne remplacent pas un avis médical. Tu es enceinte, tu as une maladie, un traitement, une douleur, ou tu reprends après une longue pause : vois ton médecin avant de commencer.</p></div>`,
+debut:()=>`<div class="ctr" style="display:grid;gap:26px;padding-top:9vh"><p class="tag">Ta promesse à toi-même</p><h1 tabindex="-1">14 jours pour reprendre le sport. <i>Et cette fois, tenir.</i></h1><p class="p">Tu écris directement ici. Pas d’impression, pas de stylo, pas de compte à créer.</p><button class="btn" data-v="promesse">${S.p.d?'Rouvrir mon journal':'Je commence'}</button><p class="main" style="font-size:32px;color:var(--a)">Ton journal de bord</p><p class="main">Ilam.NRV</p><p class="sm">Conseils généraux, qui ne remplacent pas un avis médical. Tu es enceinte, tu as une maladie, un traitement, une douleur, ou tu reprends après une longue pause : vois ton médecin avant de commencer.</p></div>`,
 promesse:()=>`<p class="tag">Ma promesse</p><h2 tabindex="-1">Cette année, je reprends le sport. <i>Et je ne me lâche plus.</i></h2><div class="carte">${champ('p','pre','Mon prénom','Ton prénom')}${champ('p','pq','Je le fais pour','Moi, mon dos, mon énergie…')}${champ('p','v','Dans 14 jours, je veux pouvoir dire','« J’ai tenu. »',1)}</div>
 <div class="carte"><p><b>Je signe avec le doigt</b></p><canvas id="sig" role="img" aria-label="Zone de signature"></canvas><button class="btn b2" id="eff" style="min-height:50px;font-size:16px">Effacer</button></div>
 <button class="btn" id="signer">${S.p.d?'Ma promesse est signée. Je continue':'Je signe ma promesse'}</button>${S.p.d?'<button class="btn b2" data-st="promesse">Partager ma promesse</button>':''}`,
@@ -103,7 +103,7 @@ if(st=='promesse'){T('Je reprends le sport.','500 100px Bodoni',C,y+150);T('Et j
 else if(st=='seance'){T('Séance '+S.s+'. Faite.',B,C,y+160);T('Je ne me lâche plus.',I,A,y+280)}
 else{T(n+(n>1?' jours tenus.':' jour tenu.'),B,C,y+160);T('Je ne me lâche plus.',I,A,y+280)}
 if(st!='promesse')for(let i=0;i<14;i++){const cx=540+((i%7)-3)*88,cy=y+390+(i>6?84:0);x.beginPath();x.arc(cx,cy,25,0,7);if(S.j[i+1]){x.fillStyle=A;x.fill()}else{x.lineWidth=3;x.strokeStyle='#A06A55';x.stroke()}}
-T('Ilam.NRV','400 74px Main',C,y+(st=='promesse'?430:625));T('@ilam.nrv','500 40px DM',A,y+(st=='promesse'?510:705));c.setAttribute('aria-label','Aperçu de ta story')}
+T('Ilam.NRV','400 84px Main',C,y+(st=='promesse'?430:625));T('@ilam.nrv','500 40px DM',A,y+(st=='promesse'?510:705));c.setAttribute('aria-label','Aperçu de ta story')}
 const ouvre=k=>{st=k;$('dm').textContent='Tes notes et tes réponses ne sont jamais sur l’image.';dessine();$('dlg').showModal()};
 $('fer').onclick=()=>$('dlg').close();document.querySelector('label[for=ph]').onkeydown=v=>{if(v.key=='Enter'||v.key==' '){v.preventDefault();$('ph').click()}};
 $('ph').onchange=async v=>{const f=v.target.files[0];if(!f)return;const u=URL.createObjectURL(f),i=new Image();i.onload=()=>{img=i;dessine();URL.revokeObjectURL(u)};i.onerror=()=>{$('dm').textContent='Cette photo ne s’ouvre pas. Essaie avec une autre.'};i.src=u};
