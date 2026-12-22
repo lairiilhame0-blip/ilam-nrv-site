@@ -9,6 +9,7 @@
 @font-face{font-family:DM;font-weight:500;font-display:swap;src:url(live/dm.woff2) format("woff2")}
 @font-face{font-family:DM;font-weight:700;font-display:swap;src:url(live/dm-gras.woff2) format("woff2")}
 @font-face{font-family:Main;font-weight:400;font-display:swap;src:url(live/plume.woff2) format("woff2")}
+@font-face{font-family:Main;font-weight:400;font-display:swap;src:url(live/plume-i.woff2) format("woff2");unicode-range:U+49}
 :root{color-scheme:dark;--n:#0F0504;--b:#210C08;--c:#FBF7F1;--t:#DCC6B8;--a:#F5BE85;--l:#57291E}
 *{box-sizing:border-box;min-width:0}[hidden]{display:none!important}h1,h2,h3,p,ul,ol,fieldset{margin:0;padding:0;border:0}ul,ol{list-style:none}
 body{margin:0;min-height:100dvh;background:radial-gradient(ellipse 900px 620px at 50% 0,#7A2A15,#33100A 50%,var(--n)) no-repeat var(--n);color:var(--c);font:500 18px/1.55 DM,Arial,sans-serif;overflow-x:clip}
@@ -95,7 +96,7 @@ const pt=v=>{const b=c.getBoundingClientRect();return[Math.round((v.clientX-b.le
 c.onpointerdown=v=>{d=1;c.setPointerCapture(v.pointerId);const p=pt(v);tr.push([p,[p[0]+1,p[1]]]);dess()};c.onpointermove=v=>{if(!d)return;const l=tr[tr.length-1],p=pt(v),q=l[l.length-1];if(Math.hypot(p[0]-q[0],p[1]-q[1])>12){l.push(p);dess()}};c.onpointerup=c.onpointercancel=()=>{d=0;S.p.tr=tr.slice(-20);sauve()};$('eff').onclick=()=>{tr=[];S.p.tr=[];sauve();dess()}}
 /* image à partager */
 let st='seance',img=null;
-async function dessine(){const c=$('vue'),x=c.getContext('2d');try{await Promise.all(['500 90px Bodoni','italic 500 90px Bodoni','500 40px DM','400 90px Main'].map(f=>document.fonts.load(f)))}catch(e){}
+async function dessine(){const c=$('vue'),x=c.getContext('2d');try{await Promise.all(['500 90px Bodoni','italic 500 90px Bodoni','500 40px DM','400 90px Main'].map(f=>document.fonts.load(f,'Ilam.NRV')))}catch(e){}
 x.fillStyle='#0A0303';x.fillRect(0,0,1080,1920);if(img){const k=Math.max(1080/img.width,1920/img.height);x.drawImage(img,(1080-img.width*k)/2,(1920-img.height*k)/2,img.width*k,img.height*k);const g=x.createLinearGradient(0,0,0,1920);g.addColorStop(0,'rgba(15,5,4,.35)');g.addColorStop(.35,'rgba(15,5,4,.1)');g.addColorStop(.62,'rgba(40,12,7,.82)');g.addColorStop(1,'rgba(10,3,3,.95)');x.fillStyle=g;x.fillRect(0,0,1080,1920)}else{const g=x.createRadialGradient(540,860,40,540,860,980);g.addColorStop(0,'#7A2A15');g.addColorStop(.55,'#33100A');g.addColorStop(1,'#0A0303');x.fillStyle=g;x.fillRect(0,0,1080,1920)}
 x.textAlign='center';const y=img?1020:640,T=(t,f,cl,yy)=>{x.font=f;x.fillStyle=cl;x.fillText(t,540,yy)};const B='500 124px Bodoni',I='italic 500 88px Bodoni',C='#FBF7F1',A='#F5BE85',n=croix();
 T('Ma promesse à moi-même','500 42px DM',A,y);
