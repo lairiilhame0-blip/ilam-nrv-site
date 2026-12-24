@@ -18,6 +18,8 @@
 .button-violet:hover { border-color: var(--paper); background: var(--paper); color: var(--black); }
 .offer-quotes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; max-width: 1270px; margin: 1.4rem auto 0; }
 .offer-quotes figure { margin: 0; padding: 1.2rem 1.4rem; border-left: 2px solid var(--violet); }
+.offer-quotes .offer-quote-top { grid-column: 1 / -1; }
+.offer-quotes .offer-quote-top blockquote { font-size: 1.2rem; }
 .offer-quotes blockquote { margin: 0; color: var(--paper); font-size: 1rem; line-height: 1.6; }
 .offer-quotes figcaption { margin-top: .6rem; color: var(--khaki); font: .65rem var(--mono); letter-spacing: .14em; text-transform: uppercase; }
 .offres-foot { max-width: 1270px; margin: 1.4rem auto 0; color: var(--muted); font-size: .9rem; }
