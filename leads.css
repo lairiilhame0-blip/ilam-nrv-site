@@ -50,3 +50,9 @@
 .lm-download { margin-top: 1rem; }
 .lm-download .button-primary, .lm-page .ch-submit { background: var(--neon); border-color: var(--neon); color: var(--black); }
 @media (max-width: 760px) { .lm-grid { grid-template-columns: 1fr; } }
+
+/* Checklist et quiz : le rose de l'accueil à la place du vert (demande d'Ilam, 26/12/2026). L'appli garde son vert. */
+.lm-rose { --neon: var(--violet); --khaki: var(--violet); }
+.lm-rose .lm-hero h1 span { text-shadow: none; }
+.lm-rose .ch-submit, .lm-rose .qz-actions .button-primary, .lm-rose .qz-progress span, .lm-rose .qz-result { box-shadow: none; }
+.lm-rose .qz-opt[aria-pressed="true"] { background: rgba(185, 143, 181, .12); box-shadow: none; }
