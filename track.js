@@ -49,8 +49,7 @@
     if (!a) return;
     const href = (a.getAttribute("href") || "").toLowerCase();
     let ev = "";
-    if (href.includes("ekklo.com")) ev = "clic_programmes_39";
-    else if (a.dataset.program) ev = "clic_coaching_" + a.dataset.program.toLowerCase();
+    if (a.dataset.program) ev = "clic_coaching_" + a.dataset.program.toLowerCase();
     else if (a.classList.contains("ch-wa-group")) ev = "clic_groupe_whatsapp";
     else if (href.includes("wa.me")) ev = "clic_whatsapp";
     else if (href.includes("instagram.com")) ev = "clic_instagram";
