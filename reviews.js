@@ -24,6 +24,7 @@ const LIVE_REVIEWS = [
     "Blague à part ce qui me marque le plus aujourd’hui c’est de voir à quel point tout ça a changé mon quotidien. Que ce soit en cuisinant, en jardinant ou même pendant les vacances avec mes enfants cet été, je me suis rendu compte que beaucoup de gestes étaient devenus plus simples, plus faciles, plus fluides. Ce sont des petites choses mais qui font une vraie différence au quotidien."
   ] }
 ];
+const AVIS_EN_TETE = ['Mouna', 'Nassima', 'Khadija S.', 'Myriam'];
 function addReviewCard(grid, name, paragraphs, first) {
   const card = document.createElement('figure');
   card.className = 'review-card';
@@ -65,7 +66,10 @@ async function loadSiteReviews() {
     if (!res.ok) return;
     const rows = await res.json();
     if (!Array.isArray(rows) || !rows.length) return;
-    rows.slice().reverse().forEach((r) => addReviewCard(grid, r.prenom, String(r.message).split(/\n+/).filter(Boolean), true));
+    // En tête : les avis qui racontent un vrai changement. Les autres suivent, dans l'ordre d'avant.
+    const rang = (r) => { const i = AVIS_EN_TETE.indexOf(String(r.prenom).trim()); return i < 0 ? AVIS_EN_TETE.length : i; };
+    const tries = rows.slice().sort((a, b) => rang(a) - rang(b));
+    tries.reverse().forEach((r) => addReviewCard(grid, r.prenom, String(r.message).split(/\n+/).filter(Boolean), true));
     showReviewSection(section);
   } catch (e) { /* les avis fixes restent affichés */ }
 }

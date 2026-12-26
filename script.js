@@ -32,7 +32,7 @@ const mainNav = document.querySelector(".main-nav");
 
 // Load the approved reviews after the main deferred script.
 const approvedReviewsScript = document.createElement('script');
-approvedReviewsScript.src = 'reviews.js?v=2';
+approvedReviewsScript.src = 'reviews.js?v=3';
 approvedReviewsScript.defer = true;
 document.body.append(approvedReviewsScript);
 
