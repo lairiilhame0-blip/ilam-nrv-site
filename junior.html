@@ -112,7 +112,7 @@ function candidature(d){
   q.innerHTML='<h2>Ta candidature</h2><p>J’ai repris ce que tu m’as dit. Relis, corrige, complète.</p>'
   +'<label>Ce que tu veux changer<textarea id="veux" maxlength="200" rows="2" required></textarea></label><label>Ce qui te pèse aujourd’hui<textarea id="pese" maxlength="200" rows="2" required></textarea></label><label>Ce que tu as déjà essayé, et ce qui t’a fait lâcher<textarea id="essai" maxlength="200" rows="2"></textarea></label>'
   +'<label>Tu es prête à investir dans un accompagnement si ça te correspond ?<select id="prete" required><option value="">Choisis ta réponse</option><option>Oui, je suis prête</option><option>J’ai besoin d’en parler</option></select></label>'
-  +'<label>Le programme qui t’attire<select id="prog"><option>Je ne sais pas encore</option><option>Signature, 16 semaines</option><option>Élite, 24 semaines</option></select></label>'
+  +'<label>Le programme qui t’attire<select id="prog"><option>Je ne sais pas encore</option><option>Signature, 24 semaines</option></select></label>'
   +'<label>Ton prénom<input id="prenom" autocomplete="given-name" maxlength="60" required></label><label>Ton mail<input id="email" type="email" autocomplete="email" maxlength="120" required></label><label>Ton numéro (WhatsApp)<input id="tel" type="tel" autocomplete="tel" maxlength="30" pattern="[0-9+ .()\\-]{10,30}" required></label><label>L’après-midi, quand est-ce que ça t’arrange ?<input id="quand" maxlength="120" placeholder="Ex. mardi après 15 h"></label>'
   +'<label class="ok"><input id="accord" type="checkbox" required><span>J’ai 18 ans ou plus. J’accepte qu’Ilam reçoive ma candidature et un résumé de cette discussion, et qu’elle me contacte par téléphone, mail ou WhatsApp au sujet de l’accompagnement.</span></label>';
   const er=el('p','err');er.hidden=true;er.setAttribute('role','alert');
@@ -130,7 +130,7 @@ function candidature(d){
   document.body.classList.add('plein');zone.replaceChildren(q,mentions());zone.scrollTop=0;
   $('veux').value=pre(v[3]);$('pese').value=pre(v[1]);$('essai').value=pre(v[2]);
   $('prete').value=/^pr[êe]te/i.test(v[0]||'')?'Oui, je suis prête':/h[ée]site/i.test(v[0]||'')?'J’ai besoin d’en parler':'';
-  if(/signature/i.test(v[5]||''))$('prog').selectedIndex=1;else if(/[ée]lite/i.test(v[5]||''))$('prog').selectedIndex=2;
+  if(/signature/i.test(v[5]||''))$('prog').selectedIndex=1;
 }
 function debut(){
   document.body.classList.remove('plein');tour++;T=[];busy=false;log.replaceChildren();say('Salut ! Je suis une IA, pas Ilam. Tes messages passent par un service d’IA pour que je te réponde. Ils ne sont pas gardés, sauf un résumé pour Ilam si tu postules.');

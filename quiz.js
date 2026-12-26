@@ -37,7 +37,7 @@
   const A = {};
   let i = 0;
 
-  // Deux réponses possibles : l'accompagnement (Signature, Élite) ou l'appli ONE NRV. Aucun prix.
+  // Deux réponses possibles : l'accompagnement (Signature) ou l'appli ONE NRV. Aucun prix.
   const suivie = () => A.support === "suivie";
 
   function renderQuestion() {
@@ -92,9 +92,9 @@
     const act = el("div", "qz-actions");
     const alt = el("div", "qz-alt");
     if (suivie()) {
-      card.append(el("h2", "", "Signature ou Élite"));
+      card.append(el("h2", "", "Signature"));
       card.append(el("p", "", "Tu me l’as dit : tu veux être suivie. Ce n’est pas un problème de volonté, c’est un problème de cadre. Et le cadre, c’est mon métier."));
-      ["16 ou 24 semaines, à distance, pour ton corps et ta tête", "Un groupe de femmes, et un call chaque semaine", "Moi derrière toi : avec moi, t’as pas le choix"].forEach((t) => ul.append(el("li", "", t)));
+      ["24 semaines, à distance, pour ton corps et ta tête", "Un groupe de femmes, et un call chaque semaine", "Moi derrière toi : avec moi, t’as pas le choix"].forEach((t) => ul.append(el("li", "", t)));
       act.append(btn("/#contact", "Je postule", true));
       alt.append(el("h3", "", "Pas encore prête ?"));
       alt.append(el("p", "", "Commence seule, à ton rythme, avec mon appli ONE NRV."));
@@ -109,7 +109,7 @@
       why.forEach((t) => ul.append(el("li", "", t)));
       act.append(btn("appli.html", "Je découvre l’appli", true));
       alt.append(el("h3", "", "Et si tu lâches encore ?"));
-      alt.append(el("p", "", "Avec Signature et Élite, je suis derrière toi pendant 16 ou 24 semaines."));
+      alt.append(el("p", "", "Avec Signature, je suis derrière toi pendant 24 semaines."));
       alt.append(btn("/#contact", "Je postule", false));
     }
     card.append(ul, act, alt);

@@ -1,4 +1,4 @@
-/* Section Signature et Élite : même style que le reste du site */
+/* Section Signature : même style que le reste du site */
 .offres .section-heading h2 span { color: var(--violet); }
 .offres-intro { max-width: 560px; margin: 1.6rem 0 0; color: #d0d0c5; font-size: 1rem; }
 .offer-cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1px; max-width: 1270px; margin: 0 auto; border: 1px solid var(--line); background: var(--line); }
@@ -7,6 +7,7 @@
 .offer-card.is-elite { background: #141410; box-shadow: inset 0 3px 0 var(--violet); }
 .offer-tag { display: flex; justify-content: space-between; gap: 1rem; flex-wrap: wrap; margin: 0; color: var(--muted); font: .62rem var(--mono); letter-spacing: .14em; text-transform: uppercase; }
 .offer-card.is-elite .offer-tag span:last-child { color: var(--violet); }
+.offer-cards.is-solo { grid-template-columns: minmax(0, 1fr); max-width: 760px; }
 .offer-card { min-width: 0; overflow: hidden; }
 .offer-card h3 { margin: 0; font: clamp(3rem, 4.6vw, 4.8rem)/.9 var(--display); letter-spacing: .01em; text-transform: uppercase; overflow-wrap: anywhere; }
 .offer-card.is-elite h3 { color: var(--violet); }
@@ -74,7 +75,7 @@
 html, body { overflow-x: clip; }
 .hero h1.hero-pain span { color: var(--violet); }
 
-/* Bouton Postule sous Signature et Élite (14/12/2026) */
+/* Bouton Postule sous Signature (14/12/2026) */
 .offres-cta { max-width: 1270px; margin: 2rem auto 0; text-align: center; }
 @media (max-width: 800px) { .offres-cta .button { width: 100%; } }
 
