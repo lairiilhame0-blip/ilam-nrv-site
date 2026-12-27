@@ -123,7 +123,7 @@ function candidature(d){
       const r=await fetch(SB+'/rest/v1/rpc/submit_candidature',{method:'POST',headers:H,body:JSON.stringify({p_prenom:p,p_email:$('email').value.trim(),p_telephone:$('tel').value,p_niveau:'Via Ilam Junior',p_objectif:o,p_budget:$('prete').value,p_attire:$('prog').value,p_quand:qd})});
       if(!r.ok)throw 0;
       fetch(SB+'/functions/v1/candidature-alerte',{method:'POST',headers:{'Content-Type':'application/json',apikey:KEY},body:'{}',keepalive:true}).catch(()=>{});track('junior_candidature')}
-      document.body.classList.remove('plein');say('Candidature envoyée, '+p+'. Ilam la lit, puis elle t’appelle'+(qd?' ('+qd+')':'')+'.');say('Tu ne paies rien avant de lui avoir parlé.');zone.replaceChildren(link('Écrire à Ilam sur WhatsApp','go',WA));
+      document.body.classList.remove('plein');try{sessionStorage.setItem('nrv-rdv',JSON.stringify({prenom:p,email:$('email').value.trim(),tel:$('tel').value.trim()}))}catch(e){}say('Candidature envoyée, '+p+'. Dernière étape : choisis le moment où tu parles avec Ilam.');say('Tu ne paies rien avant de lui avoir parlé.');const rv=link('Je choisis mon rendez-vous','go','rendez-vous.html');rv.removeAttribute('target');zone.replaceChildren(rv,link('Écrire à Ilam sur WhatsApp','back',WA));
       if(!LIVE)say('[Test, pour toi Ilam] Tu recevrais : '+o);
     }catch(e){b.disabled=false;b.textContent='Envoyer ma candidature';er.textContent='L’envoi n’a pas fonctionné. Réessaie, ou écris à Ilam sur WhatsApp.';er.hidden=false;if(!q.querySelector('.alt'))er.after(link('Écrire à Ilam sur WhatsApp','alt',WA))}});
   q.append(b,er,btn('Revenir à la discussion','back',()=>{document.body.classList.remove('plein');fin('CONTACT',d)}));q.onsubmit=e=>e.preventDefault();

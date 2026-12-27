@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Choisis ton rendez-vous avec Ilam</title><meta name="description" content="30 minutes en visio avec Ilam."><meta name="robots" content="noindex"><meta name="referrer" content="no-referrer"><meta name="theme-color" content="#0b0b0b">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--n:#0b0b0b;--c:#f4f1e8;--m:#b6b7a6;--o:#2b2e1f;--l:rgba(244,241,232,.26);--v:#b98fb5}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--n);color:var(--c);font:17px/1.55 Inter,Arial,sans-serif}
+h1,h2,h3,p{margin:0}h1,h2{font-family:"Bebas Neue",Impact,sans-serif;font-weight:400;line-height:.95;text-wrap:balance}
+h1{font-size:clamp(54px,14vw,92px)}h1 span{color:var(--v)}h2{font-size:40px}h2:focus{outline:0}h3{font-size:18px;margin-bottom:10px}h3::first-letter{text-transform:uppercase}
+header,main,.test{max-width:600px;margin:auto;padding-inline:max(20px,env(safe-area-inset-left,0px)) max(20px,env(safe-area-inset-right,0px))}
+header{padding-block:calc(40px + env(safe-area-inset-top,0px)) 28px;display:grid;gap:16px}main{padding-bottom:72px}
+.logo{font:26px/1 "Bebas Neue",Impact,sans-serif;letter-spacing:.04em;color:inherit;text-decoration:none}.p{color:var(--m)}
+.test{background:var(--v);color:var(--n);font-weight:700;padding-block:10px;max-width:none;text-align:center}
+.carte{background:var(--o);padding:26px 20px;display:grid;gap:22px}.jl{display:grid;gap:22px}
+.cr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.cr button{min-height:56px;border:1px solid var(--l);background:var(--n);color:var(--c);font:700 18px Inter,Arial,sans-serif;cursor:pointer}.cr button[aria-pressed=true]{background:var(--v);color:var(--n);border-color:var(--v)}
+label{display:grid;gap:7px;font-weight:600}input{width:100%;min-height:54px;padding:12px 14px;border:1px solid var(--l);border-radius:0;background:var(--n);color:var(--c);font:17px Inter,Arial,sans-serif}
+.btn{display:grid;place-content:center;text-align:center;width:100%;min-height:60px;padding:12px 20px;border:0;background:var(--c);color:var(--n);font:700 18px Inter,Arial,sans-serif;text-decoration:none;cursor:pointer}.btn[disabled]{opacity:.6;cursor:wait}
+:focus-visible{outline:3px solid var(--v);outline-offset:3px}.sm{font-size:15px;color:var(--m)}.pot{position:absolute;left:-9999px}#err{color:#ffb9a3;font-weight:700}
+</style></head><body>
+<p class="test" id="test" hidden>Version de test : rien n’est enregistré.</p>
+<header><a class="logo" href="/">ILAM.NRV</a><h1>Choisis ton <span>rendez-vous</span></h1><p class="p">30 minutes en visio, toi et moi. Je t’écoute d’abord, et on décide ensemble de la suite.</p></header>
+<main id="m"><p class="p" role="status">Je cherche les créneaux…</p></main>
+<script>{
+const LIVE=/^(www\.)?ilamnrv\.fr$/.test(location.hostname),SB='https://cgpqkeuxdhkydkheqmja.supabase.co',KEY='sb_publishable_RktySkz4hVgMCdM8EKS4Aw_o5-29vI3',$=i=>document.getElementById(i),m=$('m');$('test').hidden=LIVE;
+// En test : des créneaux d'exemple, aucun appel au serveur.
+const faux=()=>{const r=[],d=new Date();for(let i=1;r.length<9&&i<15;i++){const x=new Date(d);x.setDate(d.getDate()+i);if(x.getDay()<1||x.getDay()>4)continue;for(const [a,b] of [[14,0],[14,45],[15,30]]){x.setHours(a,b,0,0);r.push({debut:x.toISOString()})}}return r};
+const rpc=async(f,b={})=>{if(!LIVE)return f==='signature_creneaux'?faux():f==='signature_annuler'?true:'ok';const r=await fetch(SB+'/rest/v1/rpc/'+f,{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json'},body:JSON.stringify(b)});if(!r.ok)throw 0;return r.json()};
+const F=(d,o)=>new Intl.DateTimeFormat('fr-FR',{timeZone:'Europe/Paris',...o}).format(new Date(d)),jour=d=>F(d,{weekday:'long',day:'numeric',month:'long'}),heure=d=>F(d,{hour:'2-digit',minute:'2-digit'}).replace(':','h');
+let L=[],choix=null,moi={};try{moi=JSON.parse(sessionStorage.getItem('nrv-rdv')||'{}')||{}}catch(e){}
+const carte=(h,p,b='')=>{m.innerHTML='<div class="carte"><h2 tabindex="-1"></h2><p class="p"></p>'+b+'</div>';m.querySelector('h2').textContent=h;m.querySelector('.p').textContent=p;m.querySelector('h2').focus()};
+const WA='<a class="btn" href="https://wa.me/33601022268" target="_blank" rel="noopener">M’écrire sur WhatsApp</a>';
+const boutons=()=>{const J={};L.forEach(c=>(J[jour(c.debut)]??=[]).push(c.debut));$('jl').innerHTML=Object.entries(J).map(([j,c])=>`<div><h3>${j}</h3><div class="cr">${c.map(x=>`<button type="button" data-c="${x}" aria-pressed="${choix===x}">${heure(x)}</button>`).join('')}</div></div>`).join('')};
+async function charge(){choix=null;try{L=await rpc('signature_creneaux')}catch(e){return carte('Ça n’a pas marché.','Vérifie ta connexion et recharge la page.')}
+if(!L.length)return carte('Pas de créneau en ce moment.','J’ai bien ta candidature si tu as postulé. Écris-moi, je te trouve un moment.',WA);
+m.innerHTML=`<form id="f" class="carte" novalidate><p class="sm">Heure de Paris.</p><div class="jl" id="jl"></div><label for="pre">Ton prénom<input id="pre" autocomplete="given-name" maxlength="60"></label><label for="em">Ton e-mail, le même que pour ta candidature<input id="em" type="email" autocomplete="email" maxlength="120"></label><label for="tel">Ton téléphone<input id="tel" type="tel" autocomplete="tel" maxlength="24"></label><div class="pot" aria-hidden="true"><input id="site" tabindex="-1" autocomplete="off"></div><p id="err" role="alert" hidden></p><button class="btn">Je réserve mon rendez-vous</button><p class="sm">Tu ne paies rien avant qu’on se parle. Tes informations servent seulement à notre rendez-vous et sont effacées 3 mois après.</p></form>`;
+$('pre').value=moi.prenom||'';$('em').value=moi.email||'';$('tel').value=moi.tel||'';boutons();
+$('jl').onclick=e=>{const b=e.target.closest('button');if(!b)return;choix=b.dataset.c;boutons();$('jl').querySelector('[aria-pressed=true]').focus()};
+$('f').onsubmit=async e=>{e.preventDefault();const er=t=>{$('err').textContent=t;$('err').hidden=false};$('err').hidden=true;
+if(!choix)return er('Choisis d’abord un moment.');if(!$('pre').value.trim())return er('Il me faut ton prénom.');if(!$('em').value.trim()||!$('em').checkValidity())return er('Vérifie ton e-mail.');if(!/^\+?[0-9 .()\-]{9,24}$/.test($('tel').value.trim()))return er('Vérifie ton numéro de téléphone.');
+const b=$('f').querySelector('.btn');b.disabled=true;let r;try{r=await rpc('signature_reserver',{p_debut:choix,p_prenom:$('pre').value,p_email:$('em').value,p_telephone:$('tel').value,p_piege:$('site').value})}catch(x){r='ko'}b.disabled=false;
+if(r==='ok'){try{sessionStorage.removeItem('nrv-rdv')}catch(x){}if(LIVE)fetch(SB+'/functions/v1/signature-rdv',{method:'POST',headers:{'Content-Type':'application/json'},body:'{}',keepalive:true}).catch(()=>{});return carte($('pre').value.trim()+', c’est réservé.','On se voit '+jour(choix)+' à '+heure(choix)+'. Tu reçois un e-mail avec le lien Google Meet. S’il n’arrive pas, regarde dans tes indésirables.')}
+if(r==='pris'){choix=null;try{L=await rpc('signature_creneaux')}catch(x){}if(!L.length)return charge();boutons();return er('Ce moment vient d’être pris. Choisis-en un autre.')}
+if(r==='postule')return carte('D’abord, ta candidature.','Je ne trouve pas de candidature avec cet e-mail. Postule, ça prend 2 minutes, puis choisis ton moment.','<a class="btn" href="/#contact">Je postule</a>');
+er(r==='deja'?'Tu as déjà un rendez-vous. Pour le changer, ouvre le lien en bas de ton e-mail de confirmation.':r==='invalide'?'Vérifie ton prénom, ton téléphone et ton e-mail.':'Ça n’a pas marché. Réessaie dans un instant.')}}
+const s=(location.hash.match(/^#stop=([0-9a-f-]{36})$/i)||[])[1];
+if(s){carte('Changer ou annuler ?','Ton créneau est libéré tout de suite. Tu pourras en choisir un autre juste après.','<button class="btn" id="an">Je libère mon créneau</button>');$('an').onclick=async()=>{$('an').disabled=true;try{const ok=await rpc('signature_annuler',{p_jeton:s});history.replaceState(null,'',location.pathname);carte(ok?'C’est noté.':'Ce lien ne marche plus.',ok?'Ton créneau est libéré.':'Ton rendez-vous est peut-être déjà passé ou annulé.','<button class="btn" id="re">Choisir un autre moment</button>');$('re').onclick=charge}catch(e){$('an').disabled=false}}}else charge();
+}</script></body></html>

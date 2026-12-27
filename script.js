@@ -120,6 +120,17 @@ contactForm.addEventListener("submit", async (event) => {
     fetch(SB + "/functions/v1/candidature-alerte", { method: "POST", headers: { "Content-Type": "application/json", apikey: KEY }, body: "{}", keepalive: true }).catch(() => {});
     submitToFormSubmit(contactForm).catch(() => {});
     formStatus.textContent = "Candidature reçue ! Je la lis et je te rappelle très vite.";
+    // Signature : elle choisit son rendez-vous tout de suite. Pas pour le présentiel, ni si elle n'est pas prête.
+    if (data.get("goal") !== "Coaching en présentiel" && !/^Non/.test(data.get("budget"))) {
+      try { sessionStorage.setItem("nrv-rdv", JSON.stringify({ prenom: data.get("firstName"), email: data.get("email"), tel: data.get("phone") })); } catch {}
+      const rdvLink = document.createElement("a");
+      rdvLink.href = "rendez-vous.html";
+      rdvLink.className = "button button-violet";
+      rdvLink.style.cssText = "display:flex;margin:1rem 0";
+      rdvLink.textContent = "Je choisis mon rendez-vous";
+      formStatus.textContent = "Candidature reçue ! Dernière étape : choisis le moment où on se parle.";
+      formStatus.append(rdvLink);
+    }
     contactForm.reset();
   } catch {
     showFormError(formStatus);
